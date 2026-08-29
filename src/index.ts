@@ -1,6 +1,22 @@
 // Core
 export { CTeCore } from './core/CTeCore';
-export type { CTeCoreConfig, CTeAmbiente } from './core/CTeCore';
+export type {
+  CTeCoreConfig,
+  CTeAmbiente,
+  RegistrarDesacordoInput,
+  CancelarDesacordoInput,
+  EventoCTeResult,
+  StatusServicoResult,
+  ConsultarCTeResult
+} from './core/CTeCore';
+
+// Use cases (uso direto, sem passar pelo CTeCore)
+export { StatusServicoUseCase } from './application/use-cases/StatusServicoUseCase';
+export { ConsultarCTeUseCase } from './application/use-cases/ConsultarCTeUseCase';
+export { DesacordoCTeUseCase } from './application/use-cases/DesacordoCTeUseCase';
+
+// Erros
+export { CTeError } from './shared/errors/CTeError';
 
 // Domain entities
 export { CTe } from './domain/entities/CTe';
