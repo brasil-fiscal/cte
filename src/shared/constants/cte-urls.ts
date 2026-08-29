@@ -66,10 +66,14 @@ export const UF_AUTORIZADOR: Record<string, Autorizador> = {
  *
  * Nivel de confianca por autorizador (revisar periodicamente, hosts de SEFAZ
  * mudam sem aviso):
- * - SVRS: CTeStatusServico, CTeConsultaProtocolo e CTeRecepcaoEvento
- *   confirmados contra o host do SVRS. Producao inferida pelo padrao de host
- *   do SVRS (remove "-homologacao" do subdominio) — nao confirmada por fonte
- *   direta, validar antes de producao.
+ * - SVRS: **confirmado por WSDL real** (`?wsdl` contra o host de homologacao,
+ *   autenticado com certificado A1 real — os 3 servicos retornaram 200 com o
+ *   WSDL). Producao confirmada contra a documentacao oficial do SVRS
+ *   (dfe-portal.svrs.rs.gov.br/Cte/Servicos), mesmo padrao de path trocando
+ *   so' o subdominio. Path e' `ws/{Servico}V4/{Servico}V4.asmx` — uma
+ *   pesquisa anterior havia encontrado `ws/ctestatusservico/CteStatusServico.asmx`
+ *   (sem "V4", casing diferente), que se mostrou **incorreto** (404) no teste
+ *   real; corrigido nesta validacao.
  * - SP, PR, MG: confirmados via fetch direto das paginas oficiais da SEFAZ
  *   (portal.fazenda.sp.gov.br, sped.fazenda.pr.gov.br,
  *   portalsped.fazenda.mg.gov.br) — maior nivel de confianca desta tabela.
@@ -94,16 +98,17 @@ export const AUTORIZADOR_URLS: Record<Autorizador, AutorizadorUrls> = {
   SVRS: {
     homologacao: {
       CTeStatusServico:
-        'https://cte-homologacao.svrs.rs.gov.br/ws/ctestatusservico/CteStatusServico.asmx',
+        'https://cte-homologacao.svrs.rs.gov.br/ws/CTeStatusServicoV4/CTeStatusServicoV4.asmx',
       CTeConsultaProtocolo:
-        'https://cte-homologacao.svrs.rs.gov.br/ws/cteconsulta/CteConsulta.asmx',
+        'https://cte-homologacao.svrs.rs.gov.br/ws/CTeConsultaV4/CTeConsultaV4.asmx',
       CTeRecepcaoEvento:
-        'https://cte-homologacao.svrs.rs.gov.br/ws/cterecepcaoevento/cterecepcaoevento.asmx'
+        'https://cte-homologacao.svrs.rs.gov.br/ws/CTeRecepcaoEventoV4/CTeRecepcaoEventoV4.asmx'
     },
     producao: {
-      CTeStatusServico: 'https://cte.svrs.rs.gov.br/ws/ctestatusservico/CteStatusServico.asmx',
-      CTeConsultaProtocolo: 'https://cte.svrs.rs.gov.br/ws/cteconsulta/CteConsulta.asmx',
-      CTeRecepcaoEvento: 'https://cte.svrs.rs.gov.br/ws/cterecepcaoevento/cterecepcaoevento.asmx'
+      CTeStatusServico: 'https://cte.svrs.rs.gov.br/ws/CTeStatusServicoV4/CTeStatusServicoV4.asmx',
+      CTeConsultaProtocolo: 'https://cte.svrs.rs.gov.br/ws/CTeConsultaV4/CTeConsultaV4.asmx',
+      CTeRecepcaoEvento:
+        'https://cte.svrs.rs.gov.br/ws/CTeRecepcaoEventoV4/CTeRecepcaoEventoV4.asmx'
     }
   },
   // Host do SVSP para CT-e ainda nao confirmado — a unica fonte encontrada

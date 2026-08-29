@@ -3,13 +3,13 @@ import { CTeError } from '@cte/shared/errors/CTeError';
 const CTE_NAMESPACE = 'http://www.portalfiscal.inf.br/cte';
 
 /**
- * SOAPAction inferida pelo padrao dos demais webservices de CT-e
- * (ex.: CTeConsultaProtocolo → ".../CTeConsultaProtocolo/CTeConsultaCT",
- * confirmado por fonte direta). O nome exato da operacao de CTeStatusServico
- * ainda nao foi confirmado contra um WSDL real — validar antes de uso em
- * producao.
+ * SOAPAction confirmada por WSDL real (`?wsdl` contra o host de homologacao
+ * do SVRS, autenticado com certificado A1). Namespace do servico e'
+ * `CTeStatusServicoV4`, nao `CteStatusServico` como versoes anteriores desta
+ * lib assumiam por inferencia — o "V4" e a capitalizacao ("CTe", nao "Cte")
+ * fazem parte do path real.
  */
-export const STATUS_SERVICO_SOAP_ACTION = `${CTE_NAMESPACE}/wsdl/CteStatusServico/cteStatusServicoCT`;
+export const STATUS_SERVICO_SOAP_ACTION = `${CTE_NAMESPACE}/wsdl/CTeStatusServicoV4/cteStatusServicoCT`;
 
 /**
  * Monta envelope SOAP para consulta de status do servico (CTeStatusServico).
@@ -18,7 +18,7 @@ export function buildStatusServicoEnvelope(cUF: string, tpAmb: '1' | '2'): strin
   return [
     '<soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">',
     '<soap:Body>',
-    `<cteDadosMsg xmlns="${CTE_NAMESPACE}/wsdl/CteStatusServico">`,
+    `<cteDadosMsg xmlns="${CTE_NAMESPACE}/wsdl/CTeStatusServicoV4">`,
     `<consStatServCTe versao="4.00" xmlns="${CTE_NAMESPACE}">`,
     `<tpAmb>${tpAmb}</tpAmb>`,
     `<cUF>${cUF}</cUF>`,

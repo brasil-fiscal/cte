@@ -14,6 +14,21 @@ Implementação inicial revisada por `code-reviewer` (0 crítico/alto, 1 médio 
 
 Ao tentar buscar o WSDL real do SVRS para fechar os pontos abertos na seção 3, os webservices de CT-e recusaram a conexão sem certificado cliente (mTLS obrigatório até para introspecção do WSDL) — não dá pra confirmar SOAPAction/URLs sem um certificado A1 real rodando contra o ambiente. Isso empurra a validação final para quem tiver certificado, via os scripts em `examples/` (ver README.md).
 
+## ✅ Validado contra a SEFAZ real (SVRS, homologação, UF=AL)
+
+Rodou `status-servico.ts` com certificado A1 real e a chamada **funcionou de ponta a ponta** — `cStat 107 "Servico em Operacao"`. No processo, descobri que a URL/namespace/SOAPAction do SVRS que eu tinha (de pesquisa) estavam **errados**, mesmo o que eu havia marcado como "confirmado por fonte direta":
+
+- URL antiga (errada, 404): `.../ws/ctestatusservico/CteStatusServico.asmx`
+- URL real (confirmada via `?wsdl` autenticado): `.../ws/CTeStatusServicoV4/CTeStatusServicoV4.asmx`
+- Padrão real do SVRS: `ws/{Servico}V4/{Servico}V4.asmx` (pasta e arquivo iguais, com sufixo `V4`, `CTe` maiúsculo) — nenhuma das duas fontes de pesquisa anteriores tinha esse padrão certo.
+- Mesma correção de namespace/SOAPAction aplicada a `CTeConsultaProtocolo` (era `CTeConsultaProtocolo/CTeConsultaCT`, correto é `CTeConsultaV4/cteConsultaCT`) e `CTeRecepcaoEvento` (faltava o sufixo `V4`).
+- **Confirmado que não existe cabeçalho SOAP separado** (`cteCabecMsg`) — o WSDL real só define a mensagem `cteDadosMsg` no corpo, como já estava implementado.
+- URLs de produção do SVRS também atualizadas, confirmadas contra a documentação oficial (`dfe-portal.svrs.rs.gov.br/Cte/Servicos`), não mais só inferidas.
+
+**Licao pra próxima vez**: pesquisa via busca textual (mesmo com fontes que pareciam diretas) não é confiável pra URL/namespace de webservice — só o teste real (ou o WSDL buscado com o certificado de verdade) confirma. Os outros autorizadores (MG, MS, MT, PR, SP, SVSP) ainda não foram validados dessa forma — tratar com a mesma desconfiança até serem testados com certificado real de cada UF.
+
+**Ainda não testado**: `consultar-cte.ts` (precisa de uma chave de CT-e real) e `desacordo.ts` (efeito colateral real, testar por último).
+
 Nesse processo, corrigi um gap real: **`AL` (Alagoas) não estava na tabela `UF_AUTORIZADOR`** — foi confirmado via pesquisa adicional que também pertence ao grupo SVRS, junto com AC, PA, PB e PI (não cobertos na primeira pesquisa). Adicionados.
 
 ## Cobertura de UFs expandida (pedido: "aceitar todos os estados")

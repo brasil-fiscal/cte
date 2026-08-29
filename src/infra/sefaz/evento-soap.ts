@@ -4,10 +4,11 @@ import { buildEventoId } from '@cte/shared/helpers/evento-id';
 const CTE_NAMESPACE = 'http://www.portalfiscal.inf.br/cte';
 
 /**
- * SOAPAction inferida pelo padrao dos demais webservices de CT-e — ainda nao
- * confirmada contra um WSDL real. Validar antes de uso em producao.
+ * SOAPAction confirmada por WSDL real (`?wsdl` contra o host de homologacao
+ * do SVRS, autenticado com certificado A1). Faltava o sufixo "V4" no
+ * namespace do servico em relacao a inferencia anterior.
  */
-export const EVENTO_SOAP_ACTION = `${CTE_NAMESPACE}/wsdl/CTeRecepcaoEvento/cteRecepcaoEvento`;
+export const EVENTO_SOAP_ACTION = `${CTE_NAMESPACE}/wsdl/CTeRecepcaoEventoV4/cteRecepcaoEvento`;
 
 export const TP_EVENTO_DESACORDO = '610110';
 export const TP_EVENTO_CANCEL_DESACORDO = '610111';
@@ -111,7 +112,7 @@ export function wrapEventoEnvelope(signedEventoXml: string): string {
   return [
     '<soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">',
     '<soap:Body>',
-    `<cteDadosMsg xmlns="${CTE_NAMESPACE}/wsdl/CTeRecepcaoEvento">`,
+    `<cteDadosMsg xmlns="${CTE_NAMESPACE}/wsdl/CTeRecepcaoEventoV4">`,
     inner,
     '</cteDadosMsg>',
     '</soap:Body>',
