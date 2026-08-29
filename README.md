@@ -2,7 +2,7 @@
 
 Lib open-source em TypeScript para emissao de **CTe (Conhecimento de Transporte Eletronico)** no Brasil. Parte do ecossistema [`@brasil-fiscal`](https://github.com/brasil-fiscal).
 
-> **Status: Em desenvolvimento.** Implementados: `statusServico()`, `consultar()` e `desacordo.{registrar,cancelar}()`. Transmissao, cancelamento do CT-e e carta de correcao ainda nao implementados — ver [PLANO.md](PLANO.md).
+> **Status: Em desenvolvimento.** Implementados: `statusServico()`, `consultar()`, `desacordo.registrar/cancelar()` e `distribuicaoPorNSU()`. **Validados contra a SEFAZ real** (homologacao e/ou producao): `statusServico`, `consultar` e `distribuicaoPorNSU`. `desacordo` ainda nao foi testado contra a SEFAZ real (tem efeito colateral — registra um evento de verdade). Transmissao, cancelamento do CT-e e carta de correcao ainda nao implementados — ver [PLANO.md](PLANO.md).
 
 ## Instalacao
 
@@ -30,6 +30,7 @@ const cte = CTeCore.create({
 await cte.statusServico();
 await cte.consultar('chave-44-digitos');
 await cte.desacordo.registrar({ chaveAcesso, cnpjTomador, justificativa });
+await cte.distribuicaoPorNSU(cnpj); // lista documentos de interesse do CNPJ, paginando por NSU
 
 // TODO: Em desenvolvimento
 // await cte.transmitir({ ... });
@@ -45,6 +46,7 @@ homologacao). Copie `.env.example` para `.env`, preencha os dados e rode:
 ```bash
 npx tsx --env-file=.env examples/status-servico.ts   # mais seguro, nao toca em documento real
 npx tsx --env-file=.env examples/consultar-cte.ts    # precisa de uma chave real
+npx tsx --env-file=.env examples/distribuicao.ts     # lista documentos do CNPJ por NSU, so' leitura
 npx tsx --env-file=.env examples/desacordo.ts --confirmar  # registra evento REAL — ver avisos no arquivo
 ```
 

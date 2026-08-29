@@ -7,13 +7,16 @@ export type {
   CancelarDesacordoInput,
   EventoCTeResult,
   StatusServicoResult,
-  ConsultarCTeResult
+  ConsultarCTeResult,
+  DistribuicaoResult,
+  DFeDocument
 } from './core/CTeCore';
 
 // Use cases (uso direto, sem passar pelo CTeCore)
 export { StatusServicoUseCase } from './application/use-cases/StatusServicoUseCase';
 export { ConsultarCTeUseCase } from './application/use-cases/ConsultarCTeUseCase';
 export { DesacordoCTeUseCase } from './application/use-cases/DesacordoCTeUseCase';
+export { DistribuicaoDFeUseCase } from './application/use-cases/DistribuicaoDFeUseCase';
 
 // Erros
 export { CTeError } from './shared/errors/CTeError';

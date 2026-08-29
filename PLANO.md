@@ -1,6 +1,6 @@
 # Plano de implementação — `@brasil-fiscal/cte`
 
-Escopo desta entrega: **consulta de status do serviço** (`CTeStatusServico`), **consulta de CT-e por chave de acesso** (`CTeConsultaProtocolo`) e **manifestação de desacordo do tomador do serviço** (evento `Prestação do Serviço em Desacordo`, via `CTeRecepcaoEvento`). Nada de emissão/transmissão do CT-e em si, nem cancelamento do CT-e, nesta entrega.
+Escopo desta entrega: **consulta de status do serviço** (`CTeStatusServico`), **consulta de CT-e por chave de acesso** (`CTeConsultaProtocolo`), **manifestação de desacordo do tomador do serviço** (evento `Prestação do Serviço em Desacordo`, via `CTeRecepcaoEvento`) e, adicionado depois da validação inicial, **distribuição de DF-e por NSU** (`CTeDistribuicaoDFe`, Ambiente Nacional). Nada de emissão/transmissão do CT-e em si, nem cancelamento do CT-e, nesta entrega.
 
 Padrão arquitetural seguido: `lib-nfe`, porque CT-e usa o mesmo modelo de webservices SEFAZ estaduais/SVRS/SVSP (SOAP, mTLS por UF), diferente do modelo ADN centralizado (REST) do `lib-nfse`.
 
@@ -28,6 +28,20 @@ Rodou `status-servico.ts` com certificado A1 real e a chamada **funcionou de pon
 **Licao pra próxima vez**: pesquisa via busca textual (mesmo com fontes que pareciam diretas) não é confiável pra URL/namespace de webservice — só o teste real (ou o WSDL buscado com o certificado de verdade) confirma. Os outros autorizadores (MG, MS, MT, PR, SP, SVSP) ainda não foram validados dessa forma — tratar com a mesma desconfiança até serem testados com certificado real de cada UF.
 
 **Ainda não testado**: `consultar-cte.ts` (precisa de uma chave de CT-e real) e `desacordo.ts` (efeito colateral real, testar por último).
+
+## ✅ Distribuição de DF-e (`distribuicaoPorNSU`) — implementada e validada em produção
+
+Fora do escopo original desta entrega, mas pedida depois: listar documentos (CT-e's e eventos) de interesse de um CNPJ por NSU, sem precisar saber cada chave — equivalente ao `DistribuicaoDFeUseCase` que o `lib-nfe` já tem pronto pra NF-e.
+
+**Diferenças descobertas em relação à NF-e (não são bug, são a spec real do CT-e):**
+- Serviço nacional próprio: `CTeDistribuicaoDFe` (não reaproveita o `NFeDistribuicaoDFe`) — confirmado por WSDL real (`www1.cte.fazenda.gov.br` / `hom1.cte.fazenda.gov.br`, mesmo padrão de subdomínio da NF-e).
+- Envelope externo `<cteDistDFeInteresse>` (não `<nfeDistDFeInteresse>`), mas o payload de negócio interno (`<distDFeInt>`, `cUFAutor`, `CNPJ`, `distNSU`/`ultNSU`) é o mesmo schema compartilhado do NT 2015.002 usado por NFe/CTe/MDFe.
+- **Versão do XML de negócio é `1.00` pro CT-e, não `1.01` como na NF-e** — usar `1.01` causa rejeição `cStat 239` (confirmado no teste real antes de eu descobrir o valor certo).
+- `consChCTe` (consulta por chave específica dentro da Distribuição, equivalente ao `consChNFe` da NF-e) **testado e rejeitado** com `cStat 215 "Falha no esquema xml"` — não implementado nesta entrega. Não é uma perda real: `ConsultarCTeUseCase` já cobre consulta por chave via outro webservice, que funciona.
+
+**Validado com dados reais**: `distribuicaoPorNSU` contra produção retornou **40 documentos reais** (mix de `procCTe_v4.00.xsd` e `procEventoCTe_v4.00.xsd`), com a descompactação GZip+base64 (`docZip`) funcionando corretamente em dados de verdade — não só em mock. `ultNSU == maxNSU` confirma que a paginação está completa (sem mais páginas pendentes).
+
+Exposto em `CTeCore.distribuicaoPorNSU(cnpj, ultNSU?)` e via uso direto de `DistribuicaoDFeUseCase`. Smoke-test em `examples/distribuicao.ts`. 6 testes novos cobrindo sucesso com documento, sucesso vazio, rejeição, CNPJ/UF inválidos e resolução da URL do Ambiente Nacional.
 
 Nesse processo, corrigi um gap real: **`AL` (Alagoas) não estava na tabela `UF_AUTORIZADOR`** — foi confirmado via pesquisa adicional que também pertence ao grupo SVRS, junto com AC, PA, PB e PI (não cobertos na primeira pesquisa). Adicionados.
 

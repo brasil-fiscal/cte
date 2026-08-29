@@ -14,11 +14,16 @@ import {
   CancelarDesacordoInput,
   EventoCTeResult
 } from '@cte/application/use-cases/DesacordoCTeUseCase';
+import {
+  DistribuicaoDFeUseCase,
+  DistribuicaoResult
+} from '@cte/application/use-cases/DistribuicaoDFeUseCase';
 import { CTeEnvironment, StatusServicoResult, ConsultarCTeResult } from '@cte/core/types';
 
 export type { RegistrarDesacordoInput, CancelarDesacordoInput } from '@cte/application/use-cases/DesacordoCTeUseCase';
 export type { StatusServicoResult, ConsultarCTeResult } from '@cte/core/types';
 export type { EventoCTeResult } from '@cte/application/use-cases/DesacordoCTeUseCase';
+export type { DistribuicaoResult, DFeDocument } from '@cte/application/use-cases/DistribuicaoDFeUseCase';
 
 export type CTeAmbiente = 'homologacao' | 'producao';
 
@@ -104,6 +109,21 @@ export class CTeCore {
       environment: this.environment
     });
     return useCase.execute(chaveAcesso);
+  }
+
+  /**
+   * Consulta CT-e's e demais documentos de interesse do CNPJ a partir de um
+   * NSU, via o Ambiente Nacional (servico separado de CTeStatusServico/
+   * CTeConsultaProtocolo, que sao por UF). Use para "puxar" os documentos
+   * emitidos contra o CNPJ num periodo, paginando pelo `ultNSU` retornado.
+   */
+  async distribuicaoPorNSU(cnpj: string, ultNSU?: string): Promise<DistribuicaoResult> {
+    const useCase = new DistribuicaoDFeUseCase({
+      certificate: this.certificate,
+      transport: this.transport,
+      environment: this.environment
+    });
+    return useCase.consultarPorNSU(cnpj, this.uf, ultNSU);
   }
 
   // TODO: transmitir(), cancelar() do CT-e, cartaCorrecao(), inutilizar()
