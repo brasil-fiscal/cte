@@ -39,6 +39,7 @@ const fakeCert: CertificateData = {
 // Chave com UF 23 (CE, atendida pelo SVRS na tabela atual)
 const VALID_CHAVE = '23240412345678000195570010000000011234567890';
 const VALID_CNPJ = '12345678000195';
+const VALID_CPF = '12345678901';
 
 function createDeps(
   soapResponse: string,
@@ -121,6 +122,72 @@ describe('DesacordoCTeUseCase.registrar', () => {
         }),
       (err: unknown) => {
         assert.ok(err instanceof CTeError);
+        return true;
+      }
+    );
+  });
+
+  it('deve registrar o evento de Desacordo com tomador pessoa fisica (CPF)', async () => {
+    const response = buildSoapEventoResponse('135', 'Evento registrado e vinculado ao CT-e', '923456789012345');
+    const useCase = new DesacordoCTeUseCase({ ...createDeps(response), environment: 'homologation' });
+
+    const result = await useCase.registrar({
+      chaveAcesso: VALID_CHAVE,
+      cpfTomador: VALID_CPF,
+      justificativa: 'Valor do frete divergente do combinado'
+    });
+
+    assert.equal(result.cStat, '135');
+  });
+
+  it('deve lancar CTeError para CPF invalido', async () => {
+    const useCase = new DesacordoCTeUseCase({ ...createDeps(''), environment: 'homologation' });
+
+    await assert.rejects(
+      () =>
+        useCase.registrar({
+          chaveAcesso: VALID_CHAVE,
+          cpfTomador: '123',
+          justificativa: 'Valor do frete divergente do combinado'
+        }),
+      (err: unknown) => {
+        assert.ok(err instanceof CTeError);
+        return true;
+      }
+    );
+  });
+
+  it('deve lancar CTeError quando nem CNPJ nem CPF do tomador sao informados', async () => {
+    const useCase = new DesacordoCTeUseCase({ ...createDeps(''), environment: 'homologation' });
+
+    await assert.rejects(
+      () =>
+        useCase.registrar({
+          chaveAcesso: VALID_CHAVE,
+          justificativa: 'Valor do frete divergente do combinado'
+        }),
+      (err: unknown) => {
+        assert.ok(err instanceof CTeError);
+        assert.ok(err.message.includes('cnpjTomador ou cpfTomador'));
+        return true;
+      }
+    );
+  });
+
+  it('deve lancar CTeError quando CNPJ e CPF do tomador sao informados juntos', async () => {
+    const useCase = new DesacordoCTeUseCase({ ...createDeps(''), environment: 'homologation' });
+
+    await assert.rejects(
+      () =>
+        useCase.registrar({
+          chaveAcesso: VALID_CHAVE,
+          cnpjTomador: VALID_CNPJ,
+          cpfTomador: VALID_CPF,
+          justificativa: 'Valor do frete divergente do combinado'
+        }),
+      (err: unknown) => {
+        assert.ok(err instanceof CTeError);
+        assert.ok(err.message.includes('apenas um'));
         return true;
       }
     );

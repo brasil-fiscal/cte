@@ -13,6 +13,23 @@ export const TP_EVENTO_DESACORDO = '610110';
 export const TP_EVENTO_CANCEL_DESACORDO = '610111';
 
 /**
+ * Documento de identificacao do tomador do servico. Exatamente um dos dois
+ * campos deve estar preenchido — a SEFAZ aceita CPF como tomador de CT-e
+ * desde que pessoas fisicas nao-contribuintes tambem podem ser tomadoras do
+ * servico e registrar o evento de Desacordo, nao apenas CNPJ.
+ */
+export type DocumentoTomador = {
+  readonly cnpj?: string;
+  readonly cpf?: string;
+};
+
+function tagDocumentoTomador(documento: DocumentoTomador): string {
+  if (documento.cnpj) return `<CNPJ>${documento.cnpj}</CNPJ>`;
+  if (documento.cpf) return `<CPF>${documento.cpf}</CPF>`;
+  throw new CTeError('Documento do tomador (CNPJ ou CPF) nao informado ao montar o evento');
+}
+
+/**
  * Monta XML do evento "Prestacao do Servico em Desacordo" (tpEvento 610110)
  * — SEM envelope SOAP. Precisa ser assinado antes de envolver no SOAP.
  *
@@ -20,7 +37,7 @@ export const TP_EVENTO_CANCEL_DESACORDO = '610111';
  */
 export function buildDesacordoXml(
   chCTe: string,
-  cnpjTomador: string,
+  documentoTomador: DocumentoTomador,
   cOrgao: string,
   tpAmb: '1' | '2',
   dhEvento: string,
@@ -34,7 +51,7 @@ export function buildDesacordoXml(
     `<infEvento Id="${id}">`,
     `<cOrgao>${cOrgao}</cOrgao>`,
     `<tpAmb>${tpAmb}</tpAmb>`,
-    `<CNPJ>${cnpjTomador}</CNPJ>`,
+    tagDocumentoTomador(documentoTomador),
     `<chCTe>${chCTe}</chCTe>`,
     `<dhEvento>${dhEvento}</dhEvento>`,
     `<tpEvento>${TP_EVENTO_DESACORDO}</tpEvento>`,
@@ -56,7 +73,7 @@ export function buildDesacordoXml(
  */
 export function buildCancelDesacordoXml(
   chCTe: string,
-  cnpjTomador: string,
+  documentoTomador: DocumentoTomador,
   cOrgao: string,
   tpAmb: '1' | '2',
   dhEvento: string,
@@ -70,7 +87,7 @@ export function buildCancelDesacordoXml(
     `<infEvento Id="${id}">`,
     `<cOrgao>${cOrgao}</cOrgao>`,
     `<tpAmb>${tpAmb}</tpAmb>`,
-    `<CNPJ>${cnpjTomador}</CNPJ>`,
+    tagDocumentoTomador(documentoTomador),
     `<chCTe>${chCTe}</chCTe>`,
     `<dhEvento>${dhEvento}</dhEvento>`,
     `<tpEvento>${TP_EVENTO_CANCEL_DESACORDO}</tpEvento>`,

@@ -4,6 +4,10 @@ Escopo desta entrega: **consulta de status do serviço** (`CTeStatusServico`), *
 
 Padrão arquitetural seguido: `lib-nfe`, porque CT-e usa o mesmo modelo de webservices SEFAZ estaduais/SVRS/SVSP (SOAP, mTLS por UF), diferente do modelo ADN centralizado (REST) do `lib-nfse`.
 
+## Tomador pessoa física (CPF) no Desacordo
+
+`RegistrarDesacordoInput`/`CancelarDesacordoInput` agora aceitam `cnpjTomador` **ou** `cpfTomador` (exatamente um dos dois) — a SEFAZ permite pessoa física não-contribuinte como tomadora do serviço e autora do evento de Desacordo, não só CNPJ. `DocumentoTomador` (em `evento-soap.ts`) decide se o XML emite `<CNPJ>` ou `<CPF>`. Testes cobrem: sucesso com CPF, CPF inválido, nenhum documento informado, os dois informados juntos.
+
 ## Status pós-implementação (validação com dados reais)
 
 Implementação inicial revisada por `code-reviewer` (0 crítico/alto, 1 médio corrigido — `StatusServicoUseCase` tratava `cStat` 108/109, que são estados válidos do serviço, como rejeição; agora retorna normalmente com um campo `emOperacao: boolean`).

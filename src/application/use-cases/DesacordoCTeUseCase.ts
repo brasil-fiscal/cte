@@ -11,7 +11,8 @@ import {
   wrapEventoEnvelope,
   parseEventoResponse,
   EVENTO_SOAP_ACTION,
-  EventoCTeResult
+  EventoCTeResult,
+  DocumentoTomador
 } from '@cte/infra/sefaz/evento-soap';
 
 export type { EventoCTeResult } from '@cte/infra/sefaz/evento-soap';
@@ -23,15 +24,22 @@ type DesacordoDeps = {
   readonly environment: CTeEnvironment;
 };
 
+/**
+ * Exatamente um entre `cnpjTomador`/`cpfTomador` deve ser informado — o
+ * tomador do servico pode ser pessoa juridica (CNPJ) ou, desde que a SEFAZ
+ * passou a aceitar, pessoa fisica nao-contribuinte (CPF).
+ */
 export type RegistrarDesacordoInput = {
   readonly chaveAcesso: string;
-  readonly cnpjTomador: string;
+  readonly cnpjTomador?: string;
+  readonly cpfTomador?: string;
   readonly justificativa: string;
 };
 
 export type CancelarDesacordoInput = {
   readonly chaveAcesso: string;
-  readonly cnpjTomador: string;
+  readonly cnpjTomador?: string;
+  readonly cpfTomador?: string;
   readonly protocoloDesacordo: string;
 };
 
@@ -43,7 +51,8 @@ export class DesacordoCTeUseCase {
   constructor(private readonly deps: DesacordoDeps) {}
 
   async registrar(input: RegistrarDesacordoInput): Promise<EventoCTeResult> {
-    this.validateChaveECnpj(input.chaveAcesso, input.cnpjTomador);
+    this.validateChave(input.chaveAcesso);
+    const documentoTomador = this.validateDocumentoTomador(input);
     if (!input.justificativa || input.justificativa.length < 15) {
       throw new CTeError('Justificativa deve ter no minimo 15 caracteres');
     }
@@ -51,7 +60,7 @@ export class DesacordoCTeUseCase {
     const cOrgao = input.chaveAcesso.substring(0, 2);
     const eventoXml = buildDesacordoXml(
       input.chaveAcesso,
-      input.cnpjTomador,
+      documentoTomador,
       cOrgao,
       this.tpAmb(),
       formatDate(new Date()),
@@ -62,7 +71,8 @@ export class DesacordoCTeUseCase {
   }
 
   async cancelar(input: CancelarDesacordoInput): Promise<EventoCTeResult> {
-    this.validateChaveECnpj(input.chaveAcesso, input.cnpjTomador);
+    this.validateChave(input.chaveAcesso);
+    const documentoTomador = this.validateDocumentoTomador(input);
     if (!input.protocoloDesacordo) {
       throw new CTeError('Protocolo do evento de Desacordo e obrigatorio para cancela-lo');
     }
@@ -70,7 +80,7 @@ export class DesacordoCTeUseCase {
     const cOrgao = input.chaveAcesso.substring(0, 2);
     const eventoXml = buildCancelDesacordoXml(
       input.chaveAcesso,
-      input.cnpjTomador,
+      documentoTomador,
       cOrgao,
       this.tpAmb(),
       formatDate(new Date()),
@@ -126,12 +136,39 @@ export class DesacordoCTeUseCase {
     return this.deps.environment === 'production' ? '1' : '2';
   }
 
-  private validateChaveECnpj(chaveAcesso: string, cnpj: string): void {
+  private validateChave(chaveAcesso: string): void {
     if (!/^\d{44}$/.test(chaveAcesso)) {
       throw new CTeError('Chave de acesso invalida: deve ter 44 digitos numericos');
     }
-    if (!/^\d{14}$/.test(cnpj)) {
-      throw new CTeError('CNPJ invalido: deve ter 14 digitos numericos');
+  }
+
+  /**
+   * Exige exatamente um entre `cnpjTomador`/`cpfTomador` — nunca os dois,
+   * nunca nenhum. Retorna o `DocumentoTomador` ja' validado, pronto para
+   * montar o XML do evento.
+   */
+  private validateDocumentoTomador(input: {
+    readonly cnpjTomador?: string;
+    readonly cpfTomador?: string;
+  }): DocumentoTomador {
+    const { cnpjTomador, cpfTomador } = input;
+
+    if (cnpjTomador && cpfTomador) {
+      throw new CTeError('Informe apenas um entre cnpjTomador e cpfTomador, nao os dois');
     }
+    if (!cnpjTomador && !cpfTomador) {
+      throw new CTeError('E necessario informar cnpjTomador ou cpfTomador');
+    }
+    if (cnpjTomador) {
+      if (!/^\d{14}$/.test(cnpjTomador)) {
+        throw new CTeError('CNPJ do tomador invalido: deve ter 14 digitos numericos');
+      }
+      return { cnpj: cnpjTomador };
+    }
+
+    if (!/^\d{11}$/.test(cpfTomador as string)) {
+      throw new CTeError('CPF do tomador invalido: deve ter 11 digitos numericos');
+    }
+    return { cpf: cpfTomador };
   }
 }
