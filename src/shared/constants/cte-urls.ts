@@ -64,12 +64,12 @@ export const UF_AUTORIZADOR: Record<string, Autorizador> = {
 /**
  * URLs dos webservices de CT-e (v4.00) por autorizador e ambiente.
  *
- * Nivel de confianca por autorizador:
- * - SVRS: CTeStatusServico e CTeConsultaProtocolo confirmados por fonte
- *   direta (host do SVRS). CTeRecepcaoEvento confirmado por busca adicional
- *   apos esta entrega (`ws/cterecepcaoevento/cterecepcaoevento.asmx`).
- *   Producao inferida pelo padrao de host do SVRS (remove "-homologacao" do
- *   subdominio) — nao confirmada por fonte direta, validar antes de producao.
+ * Nivel de confianca por autorizador (revisar periodicamente, hosts de SEFAZ
+ * mudam sem aviso):
+ * - SVRS: CTeStatusServico, CTeConsultaProtocolo e CTeRecepcaoEvento
+ *   confirmados contra o host do SVRS. Producao inferida pelo padrao de host
+ *   do SVRS (remove "-homologacao" do subdominio) — nao confirmada por fonte
+ *   direta, validar antes de producao.
  * - SP, PR, MG: confirmados via fetch direto das paginas oficiais da SEFAZ
  *   (portal.fazenda.sp.gov.br, sped.fazenda.pr.gov.br,
  *   portalsped.fazenda.mg.gov.br) — maior nivel de confianca desta tabela.
@@ -85,11 +85,10 @@ export const UF_AUTORIZADOR: Record<string, Autorizador> = {
  *   "2" e a ausencia de "V4" no primeiro grupo sugerem que a pagina oficial
  *   pode estar desatualizada (referenciando ainda a v3, desativada em
  *   fev/2024) e que o path correto para v4 seja `ctews2` em todos os
- *   servicos. Nao foi possivel confirmar isso nesta entrega — CONFIRMAR
- *   contra o WSDL real (`?wsdl`) antes de usar em producao. CTeRecepcaoEvento
- *   de homologacao nao foi encontrado; inferido por simetria com producao.
- *
- * Ver PLANO.md secao 3 para o historico completo da pesquisa.
+ *   servicos. CONFIRMAR contra o WSDL real (`?wsdl`) antes de usar em
+ *   producao. CTeRecepcaoEvento de homologacao nao foi encontrado; inferido
+ *   por simetria com producao.
+ * - SVSP (AP, PE, RR): host nao encontrado — ver comentario abaixo.
  */
 export const AUTORIZADOR_URLS: Record<Autorizador, AutorizadorUrls> = {
   SVRS: {
@@ -107,8 +106,11 @@ export const AUTORIZADOR_URLS: Record<Autorizador, AutorizadorUrls> = {
       CTeRecepcaoEvento: 'https://cte.svrs.rs.gov.br/ws/cterecepcaoevento/cterecepcaoevento.asmx'
     }
   },
-  // Host do SVSP para CT-e nao confirmado nesta entrega — todas as URLs
-  // vazias de proposito, para falhar de forma explicita via getCteUrl().
+  // Host do SVSP para CT-e ainda nao confirmado — a unica fonte encontrada
+  // confundia SVSP (ambiente virtual primario de AP/PE/RR) com SVC-SP
+  // (contingencia federal, servico diferente). Todas as URLs ficam vazias de
+  // proposito, para falhar de forma explicita via getCteUrl() em vez de
+  // apontar para um host possivelmente errado.
   SVSP: {
     homologacao: {
       CTeStatusServico: '',
@@ -229,7 +231,7 @@ export function getCteUrl(uf: string, environment: CTeEnvironment, service: CTeS
   const autorizador = UF_AUTORIZADOR[uf];
   if (!autorizador) {
     throw new CTeError(
-      `UF nao configurada para CT-e: ${uf} (autorizador ainda nao validado nesta entrega — ver PLANO.md)`
+      `UF nao configurada para CT-e: ${uf} (nenhum autorizador de webservice mapeado para esta UF)`
     );
   }
 

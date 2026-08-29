@@ -40,7 +40,10 @@ const fakeCert: CertificateData = {
 const VALID_CHAVE = '23240412345678000195570010000000011234567890';
 const VALID_CNPJ = '12345678000195';
 
-function createDeps(soapResponse: string, opts?: { signWithoutSignature?: boolean }) {
+function createDeps(
+  soapResponse: string,
+  opts?: { signWithoutSignature?: boolean }
+): { certificate: CertificateProvider; transport: SefazTransport; xmlSigner: XmlSigner } {
   const certificate: CertificateProvider = {
     load: async () => fakeCert
   };

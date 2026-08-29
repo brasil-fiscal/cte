@@ -4,9 +4,8 @@ import { buildEventoId } from '@cte/shared/helpers/evento-id';
 const CTE_NAMESPACE = 'http://www.portalfiscal.inf.br/cte';
 
 /**
- * SOAPAction inferida pelo padrao dos demais webservices de CT-e — nao
- * confirmada contra um WSDL real nesta entrega. Validar antes de uso em
- * producao. Ver PLANO.md secao 3.
+ * SOAPAction inferida pelo padrao dos demais webservices de CT-e — ainda nao
+ * confirmada contra um WSDL real. Validar antes de uso em producao.
  */
 export const EVENTO_SOAP_ACTION = `${CTE_NAMESPACE}/wsdl/CTeRecepcaoEvento/cteRecepcaoEvento`;
 
@@ -17,9 +16,7 @@ export const TP_EVENTO_CANCEL_DESACORDO = '610111';
  * Monta XML do evento "Prestacao do Servico em Desacordo" (tpEvento 610110)
  * — SEM envelope SOAP. Precisa ser assinado antes de envolver no SOAP.
  *
- * Raiz e' <eventoCTe> (nao <evento>, diferente do padrao generico de NFe) —
- * confirmado contra exemplo de XML oficial do evento durante a pesquisa desta
- * entrega.
+ * Raiz e' <eventoCTe> (nao <evento>, diferente do padrao generico de NFe).
  */
 export function buildDesacordoXml(
   chCTe: string,

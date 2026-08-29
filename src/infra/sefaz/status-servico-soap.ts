@@ -5,9 +5,9 @@ const CTE_NAMESPACE = 'http://www.portalfiscal.inf.br/cte';
 /**
  * SOAPAction inferida pelo padrao dos demais webservices de CT-e
  * (ex.: CTeConsultaProtocolo → ".../CTeConsultaProtocolo/CTeConsultaCT",
- * confirmado por fonte direta). Nao foi possivel confirmar o nome exato da
- * operacao de CTeStatusServico contra um WSDL real nesta entrega — validar
- * antes de uso em producao. Ver PLANO.md secao 3.
+ * confirmado por fonte direta). O nome exato da operacao de CTeStatusServico
+ * ainda nao foi confirmado contra um WSDL real — validar antes de uso em
+ * producao.
  */
 export const STATUS_SERVICO_SOAP_ACTION = `${CTE_NAMESPACE}/wsdl/CteStatusServico/cteStatusServicoCT`;
 

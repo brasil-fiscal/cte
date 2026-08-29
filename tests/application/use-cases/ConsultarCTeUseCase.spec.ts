@@ -147,7 +147,7 @@ describe('ConsultarCTeUseCase', () => {
   });
 
   it('deve lancar CTeError para UF sem URL de servico confirmada (ex.: PE, grupo SVSP)', async () => {
-    // Chave com UF 26 (PE) — autorizador SVSP, sem URL confirmada nesta entrega
+    // Chave com UF 26 (PE) — autorizador SVSP, sem URL confirmada
     const chavePe = '26240412345678000195570010000000011234567890';
     const useCase = createUseCase('');
 
