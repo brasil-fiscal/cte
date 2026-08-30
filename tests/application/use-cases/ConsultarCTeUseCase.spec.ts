@@ -146,17 +146,41 @@ describe('ConsultarCTeUseCase', () => {
     assert.ok(capturedUrl.includes('svrs.rs.gov.br'));
   });
 
-  it('deve lancar CTeError para UF sem URL de servico confirmada (ex.: PE, grupo SVSP)', async () => {
-    // Chave com UF 26 (PE) — autorizador SVSP, sem URL confirmada
-    const chavePe = '26240412345678000195570010000000011234567890';
+  it('deve lancar CTeError para codigo IBGE de UF desconhecido na chave', async () => {
+    // "00" nao e' codigo IBGE de nenhuma UF
+    const chaveInvalida = '00240412345678000195570010000000011234567890';
     const useCase = createUseCase('');
 
     await assert.rejects(
-      () => useCase.execute(chavePe),
+      () => useCase.execute(chaveInvalida),
       (err: unknown) => {
         assert.ok(err instanceof CTeError);
         return true;
       }
     );
+  });
+
+  it('deve resolver a URL de SP para chave emitida pela SEFAZ-PE (grupo "SVSP")', async () => {
+    // Chave com UF 26 (PE) — atendida pelo mesmo host de SP, confirmado com teste real
+    const chavePe = '26240412345678000195570010000000011234567890';
+    const response = buildSoapConsultaResponse('100', 'Autorizado', '351240000012345');
+
+    let capturedUrl = '';
+    const certificate: CertificateProvider = { load: async () => fakeCert };
+    const transport: SefazTransport = {
+      send: async (req) => {
+        capturedUrl = req.url;
+        return { xml: response, statusCode: 200 };
+      }
+    };
+
+    const useCase = new ConsultarCTeUseCase({
+      certificate,
+      transport,
+      environment: 'homologation'
+    });
+
+    await useCase.execute(chavePe);
+    assert.ok(capturedUrl.includes('nfe.fazenda.sp.gov.br'));
   });
 });

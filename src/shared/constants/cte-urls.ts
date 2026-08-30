@@ -14,10 +14,14 @@ export type CTeEnvironment = 'homologacao' | 'producao';
  *   SE, TO (RS incluido no SVRS pois nenhuma pesquisa encontrou host proprio
  *   de CT-e para RS distinto do SVRS — diferente da NF-e, onde RS tem host
  *   proprio `sefazrs.rs.gov.br` separado do SVRS `svrs.rs.gov.br`)
- * - SVSP: AP, PE, RR
- * - Webservice proprio: MG, MS, MT, PR, SP
+ * - SP (inclui o grupo "SVSP"): AP, PE, RR, SP — confirmado com teste real
+ *   (consulta de CT-e emitido por SEFAZ-PE contra o host proprio de SP
+ *   retornou resposta de negocio valida, nao erro de rota/schema — ver
+ *   comentario em AUTORIZADOR_URLS). O "SVSP" (Sefaz Virtual de Sao Paulo)
+ *   nao e' um host separado: reaproveita a mesma infraestrutura de SP.
+ * - Webservice proprio: MG, MS, MT, PR
  */
-export type Autorizador = 'SVRS' | 'SVSP' | 'MG' | 'MS' | 'MT' | 'PR' | 'SP';
+export type Autorizador = 'SVRS' | 'MG' | 'MS' | 'MT' | 'PR' | 'SP';
 
 type ServiceUrls = {
   readonly [service in CTeService]: string;
@@ -35,7 +39,7 @@ export const UF_AUTORIZADOR: Record<string, Autorizador> = {
   AC: 'SVRS',
   AL: 'SVRS',
   AM: 'SVRS',
-  AP: 'SVSP',
+  AP: 'SP',
   BA: 'SVRS',
   CE: 'SVRS',
   DF: 'SVRS',
@@ -47,13 +51,13 @@ export const UF_AUTORIZADOR: Record<string, Autorizador> = {
   MT: 'MT',
   PA: 'SVRS',
   PB: 'SVRS',
-  PE: 'SVSP',
+  PE: 'SP',
   PI: 'SVRS',
   PR: 'PR',
   RJ: 'SVRS',
   RN: 'SVRS',
   RO: 'SVRS',
-  RR: 'SVSP',
+  RR: 'SP',
   RS: 'SVRS',
   SC: 'SVRS',
   SE: 'SVRS',
@@ -77,6 +81,12 @@ export const UF_AUTORIZADOR: Record<string, Autorizador> = {
  * - SP, PR, MG: confirmados via fetch direto das paginas oficiais da SEFAZ
  *   (portal.fazenda.sp.gov.br, sped.fazenda.pr.gov.br,
  *   portalsped.fazenda.mg.gov.br) — maior nivel de confianca desta tabela.
+ *   O host de SP tambem atende AP/PE/RR (grupo "SVSP") — confirmado com
+ *   teste real: consulta de um CT-e emitido pela SEFAZ-PE contra
+ *   `nfe.fazenda.sp.gov.br/CTeWS/WS/CTeConsultaV4.asmx` retornou `cStat 731`
+ *   ("Consulta a uma Chave de Acesso muito antiga") — uma rejeicao de
+ *   negocio legitima, nao um erro de rota/schema, confirmando que a SEFAZ-SP
+ *   reconhece e processa chaves de PE nesse mesmo endpoint.
  * - MS: confirmado por busca (nao fetch direto da pagina, que redireciona
  *   para uma landing page sem o detalhe tecnico) — padrao consistente
  *   `ws/CTeXxxV4` em homologacao e producao. CTeRecepcaoEvento de producao
@@ -92,7 +102,6 @@ export const UF_AUTORIZADOR: Record<string, Autorizador> = {
  *   servicos. CONFIRMAR contra o WSDL real (`?wsdl`) antes de usar em
  *   producao. CTeRecepcaoEvento de homologacao nao foi encontrado; inferido
  *   por simetria com producao.
- * - SVSP (AP, PE, RR): host nao encontrado — ver comentario abaixo.
  */
 export const AUTORIZADOR_URLS: Record<Autorizador, AutorizadorUrls> = {
   SVRS: {
@@ -109,23 +118,6 @@ export const AUTORIZADOR_URLS: Record<Autorizador, AutorizadorUrls> = {
       CTeConsultaProtocolo: 'https://cte.svrs.rs.gov.br/ws/CTeConsultaV4/CTeConsultaV4.asmx',
       CTeRecepcaoEvento:
         'https://cte.svrs.rs.gov.br/ws/CTeRecepcaoEventoV4/CTeRecepcaoEventoV4.asmx'
-    }
-  },
-  // Host do SVSP para CT-e ainda nao confirmado — a unica fonte encontrada
-  // confundia SVSP (ambiente virtual primario de AP/PE/RR) com SVC-SP
-  // (contingencia federal, servico diferente). Todas as URLs ficam vazias de
-  // proposito, para falhar de forma explicita via getCteUrl() em vez de
-  // apontar para um host possivelmente errado.
-  SVSP: {
-    homologacao: {
-      CTeStatusServico: '',
-      CTeConsultaProtocolo: '',
-      CTeRecepcaoEvento: ''
-    },
-    producao: {
-      CTeStatusServico: '',
-      CTeConsultaProtocolo: '',
-      CTeRecepcaoEvento: ''
     }
   },
   MG: {
@@ -179,6 +171,8 @@ export const AUTORIZADOR_URLS: Record<Autorizador, AutorizadorUrls> = {
       CTeRecepcaoEvento: 'https://cte.fazenda.pr.gov.br/cte4/CTeRecepcaoEventoV4'
     }
   },
+  // Atende SP e tambem AP/PE/RR ("SVSP") — mesmo host, sem distincao de
+  // path por UF (a UF de interesse vai no corpo da mensagem, nao na URL).
   SP: {
     homologacao: {
       CTeStatusServico: 'https://homologacao.nfe.fazenda.sp.gov.br/CTeWS/WS/CTeStatusServicoV4.asmx',

@@ -104,11 +104,11 @@ describe('StatusServicoUseCase', () => {
     );
   });
 
-  it('deve lancar CTeError para UF sem URL de servico confirmada (grupo SVSP)', async () => {
+  it('deve lancar CTeError para UF sem autorizador mapeado', async () => {
     const useCase = createUseCase('');
 
     await assert.rejects(
-      () => useCase.execute('PE'),
+      () => useCase.execute('XX'),
       (err: unknown) => {
         assert.ok(err instanceof CTeError);
         return true;
@@ -146,7 +146,10 @@ describe('StatusServicoUseCase', () => {
     ['MT', 'sefaz.mt.gov.br'],
     ['PR', 'cte.fazenda.pr.gov.br'],
     ['SP', 'nfe.fazenda.sp.gov.br'],
-    ['RS', 'svrs.rs.gov.br']
+    ['RS', 'svrs.rs.gov.br'],
+    ['PE', 'nfe.fazenda.sp.gov.br'],
+    ['AP', 'nfe.fazenda.sp.gov.br'],
+    ['RR', 'nfe.fazenda.sp.gov.br']
   ];
 
   for (const [uf, hostEsperado] of casosAutorizadorProprio) {
