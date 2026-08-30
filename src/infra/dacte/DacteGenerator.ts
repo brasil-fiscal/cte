@@ -299,32 +299,33 @@ export class DacteGenerator {
   // === TOMADOR ===
   private tomador(doc: PdfDoc, d: DacteData, y: number): number {
     if (!d.tomador) return y;
-    const h = 32;
+    const h = 42;
     this.box(doc, M, y, W, h);
     const t = d.tomador;
 
     doc.fontSize(FS).font('Helvetica-Bold').fillColor('#000000');
     doc.text('TOMADOR DO SERVICO', M + P, y + P, {});
     doc.fontSize(F);
-    doc.text(t.nome, M + 90, y + P, { width: W * 0.5, height: 9, lineBreak: false, ellipsis: true });
-    this.label(doc, 'MUNICIPIO', M + W * 0.65, y + P);
-    this.val(doc, t.cidade ?? '', M + W * 0.65 + 50, y + P, W * 0.15);
-    this.label(doc, 'UF', M + W * 0.85, y + P);
-    this.val(doc, t.uf ?? '', M + W * 0.85 + 15, y + P);
-    this.label(doc, 'CEP', M + W * 0.92, y + P);
-    this.val(doc, t.cep ? this.fmtCep(t.cep) : '', M + W * 0.92 + 18, y + P);
+    doc.text(t.nome, M + 90, y + P, { width: W - 90 - P, height: 9, lineBreak: false, ellipsis: true });
 
     this.label(doc, 'ENDERECO', M + P, y + 12);
     this.val(doc, t.endereco ?? '', M + 55, y + 12, W - 60);
 
-    this.label(doc, 'CNPJ/CPF', M + P, y + 22);
-    this.val(doc, this.fmtDoc(t.cnpjCpf), M + 55, y + 22, W * 0.2);
-    this.label(doc, 'INSCRICAO ESTADUAL', M + W * 0.35, y + 22);
-    this.val(doc, t.ie ?? '', M + W * 0.35 + 75, y + 22);
-    this.label(doc, 'PAIS', M + W * 0.65, y + 22);
-    this.val(doc, t.pais ?? '', M + W * 0.65 + 20, y + 22);
-    this.label(doc, 'FONE', M + W * 0.82, y + 22);
-    this.val(doc, t.fone ?? '', M + W * 0.82 + 22, y + 22);
+    this.label(doc, 'MUNICIPIO', M + P, y + 22);
+    this.val(doc, t.cidade ?? '', M + 55, y + 22, W * 0.4 - 55);
+    this.label(doc, 'UF', M + W * 0.45, y + 22);
+    this.val(doc, t.uf ?? '', M + W * 0.45 + 15, y + 22);
+    this.label(doc, 'CEP', M + W * 0.55, y + 22);
+    this.val(doc, t.cep ? this.fmtCep(t.cep) : '', M + W * 0.55 + 18, y + 22, W * 0.45 - 18 - P);
+
+    this.label(doc, 'CNPJ/CPF', M + P, y + 32);
+    this.val(doc, this.fmtDoc(t.cnpjCpf), M + 55, y + 32, W * 0.2);
+    this.label(doc, 'INSCRICAO ESTADUAL', M + W * 0.35, y + 32);
+    this.val(doc, t.ie ?? '', M + W * 0.35 + 75, y + 32);
+    this.label(doc, 'PAIS', M + W * 0.65, y + 32);
+    this.val(doc, t.pais ?? '', M + W * 0.65 + 20, y + 32);
+    this.label(doc, 'FONE', M + W * 0.82, y + 32);
+    this.val(doc, t.fone ?? '', M + W * 0.82 + 22, y + 32);
 
     return y + h;
   }
