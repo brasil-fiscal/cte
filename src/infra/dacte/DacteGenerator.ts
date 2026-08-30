@@ -172,7 +172,7 @@ export class DacteGenerator {
 
     // Linha propria pro codigo de barras — largo e legivel, nao espremido
     // numa coluna estreita do cabecalho.
-    const barH = 38;
+    const barH = 44;
     this.box(doc, M, y, W, barH);
     doc.fontSize(FS).font('Helvetica-Bold').fillColor('#000000');
     doc.text('CHAVE DE ACESSO', M + P, y + 2, { width: W - P * 2, align: 'center' });
