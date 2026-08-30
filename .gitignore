@@ -6,3 +6,7 @@ dist
 *.pem
 .DS_Store
 coverage
+
+# Documentos de exemplo com dados reais de terceiros (CT-e, DACTE) —
+# uteis localmente como referencia de layout, nunca versionar.
+pdf/
