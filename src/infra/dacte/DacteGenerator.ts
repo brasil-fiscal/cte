@@ -172,13 +172,13 @@ export class DacteGenerator {
 
     // Linha propria pro codigo de barras — largo e legivel, nao espremido
     // numa coluna estreita do cabecalho.
-    const barH = 34;
+    const barH = 38;
     this.box(doc, M, y, W, barH);
     doc.fontSize(FS).font('Helvetica-Bold').fillColor('#000000');
     doc.text('CHAVE DE ACESSO', M + P, y + 2, { width: W - P * 2, align: 'center' });
     this.renderBarcode(doc, d.chaveAcesso, M + W * 0.15, y + 10, W * 0.7, 18);
     doc.fontSize(F).font('Helvetica');
-    doc.text(d.chaveAcesso.replace(/(\d{4})/g, '$1 ').trim(), M + P, y + 29, {
+    doc.text(d.chaveAcesso.replace(/(\d{4})/g, '$1 ').trim(), M + P, y + 32, {
       width: W - P * 2, align: 'center'
     });
     y += barH;
