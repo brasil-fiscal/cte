@@ -18,12 +18,14 @@ import {
   DistribuicaoDFeUseCase,
   DistribuicaoResult
 } from '@cte/application/use-cases/DistribuicaoDFeUseCase';
+import { GerarDacteUseCase } from '@cte/application/use-cases/GerarDacteUseCase';
 import { CTeEnvironment, StatusServicoResult, ConsultarCTeResult } from '@cte/core/types';
 
 export type { RegistrarDesacordoInput, CancelarDesacordoInput } from '@cte/application/use-cases/DesacordoCTeUseCase';
 export type { StatusServicoResult, ConsultarCTeResult } from '@cte/core/types';
 export type { EventoCTeResult } from '@cte/application/use-cases/DesacordoCTeUseCase';
 export type { DistribuicaoResult, DFeDocument } from '@cte/application/use-cases/DistribuicaoDFeUseCase';
+export type { DacteData } from '@cte/application/use-cases/GerarDacteUseCase';
 
 export type CTeAmbiente = 'homologacao' | 'producao';
 
@@ -124,6 +126,16 @@ export class CTeCore {
       environment: this.environment
     });
     return useCase.consultarPorNSU(cnpj, this.uf, ultNSU);
+  }
+
+  /**
+   * Gera o PDF do DACTE a partir do XML autorizado do CT-e (o mesmo XML
+   * retornado por `consultar()` ou `distribuicaoPorNSU()`). Requer `pdfkit`
+   * instalado como dependencia (peerDependency opcional do pacote).
+   */
+  async dacte(xmlAutorizado: string): Promise<Buffer> {
+    const useCase = new GerarDacteUseCase();
+    return useCase.execute(xmlAutorizado);
   }
 
   // TODO: transmitir(), cancelar() do CT-e, cartaCorrecao(), inutilizar()

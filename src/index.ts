@@ -9,7 +9,8 @@ export type {
   StatusServicoResult,
   ConsultarCTeResult,
   DistribuicaoResult,
-  DFeDocument
+  DFeDocument,
+  DacteData
 } from './core/CTeCore';
 
 // Use cases (uso direto, sem passar pelo CTeCore)
@@ -17,6 +18,7 @@ export { StatusServicoUseCase } from './application/use-cases/StatusServicoUseCa
 export { ConsultarCTeUseCase } from './application/use-cases/ConsultarCTeUseCase';
 export { DesacordoCTeUseCase } from './application/use-cases/DesacordoCTeUseCase';
 export { DistribuicaoDFeUseCase } from './application/use-cases/DistribuicaoDFeUseCase';
+export { GerarDacteUseCase } from './application/use-cases/GerarDacteUseCase';
 
 // Erros
 export { CTeError } from './shared/errors/CTeError';
