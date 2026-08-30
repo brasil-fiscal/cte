@@ -224,9 +224,11 @@ function parsePessoa(bloco: string, enderTag: string): DactePessoa | undefined {
 }
 
 /**
- * O tomador do servico pode ser um dos 4 papeis padrao (toma03, referenciando
- * remetente/expedidor/recebedor/destinatario) ou "outros" (toma04, com dados
- * proprios). Ver correlacao no Manual do DACTE secao 1.25.
+ * O tomador do servico pode ser um dos 4 papeis padrao (grupo `toma3` no XML
+ * — o Manual do DACTE v1.01 secao 1.25 documenta como "toma03", mas o XSD
+ * real do CT-e 4.00 usa `toma3`/`toma4`, confirmado contra um CT-e autorizado
+ * real) referenciando remetente/expedidor/recebedor/destinatario, ou "outros"
+ * (`toma4`, com dados proprios).
  */
 function parseTomador(
   ide: string,
@@ -249,8 +251,8 @@ function parseTomador(
     };
   }
 
-  const toma03 = extractBlock(ide, 'toma03');
-  const tomaCodigo = xmlTag(toma03, 'toma');
+  const toma3 = extractBlock(ide, 'toma3');
+  const tomaCodigo = xmlTag(toma3, 'toma');
   if (tomaCodigo === undefined || tomaCodigo === null) return undefined;
 
   const blocoReferenciado = { '0': referenciados.rem, '1': referenciados.exped, '2': referenciados.receb, '3': referenciados.dest }[

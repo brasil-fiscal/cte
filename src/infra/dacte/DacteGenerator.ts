@@ -247,7 +247,15 @@ export class DacteGenerator {
     doc.fontSize(FS).font('Helvetica-Bold').fillColor('#000000');
     doc.text(titulo, x + P, y + P, {});
     doc.fontSize(F).font('Helvetica-Bold');
-    doc.text(p?.nome ?? '', x + 70, y + P, { width: w - 70 - P });
+    // Nome em uma unica linha, truncado com reticencias se necessario — o
+    // gerador de referencia (NFePHP/sped-da) tambem renderiza esse campo sem
+    // quebra de linha; permitir wrap aqui invade a linha do ENDERECO abaixo.
+    doc.text(p?.nome ?? '', x + 70, y + P, {
+      width: w - 70 - P,
+      height: 9,
+      lineBreak: false,
+      ellipsis: true
+    });
 
     let ly = y + 12;
     this.label(doc, 'ENDERECO', x + P, ly);
@@ -280,7 +288,7 @@ export class DacteGenerator {
     doc.fontSize(FS).font('Helvetica-Bold').fillColor('#000000');
     doc.text('TOMADOR DO SERVICO', M + P, y + P, {});
     doc.fontSize(F);
-    doc.text(t.nome, M + 90, y + P, { width: W * 0.5 });
+    doc.text(t.nome, M + 90, y + P, { width: W * 0.5, height: 9, lineBreak: false, ellipsis: true });
     this.label(doc, 'MUNICIPIO', M + W * 0.65, y + P);
     this.val(doc, t.cidade ?? '', M + W * 0.65 + 50, y + P, W * 0.15);
     this.label(doc, 'UF', M + W * 0.85, y + P);
@@ -350,6 +358,16 @@ export class DacteGenerator {
     const lh = 9;
     const linhas = Math.max(1, Math.ceil(d.prestacao.componentes.length / 3));
 
+    // Cabecalho das colunas NOME/VALOR, repetido 3x (uma por coluna de par)
+    doc.fontSize(FS).font('Helvetica').fillColor(LC);
+    for (const col of [0, 1, 2]) {
+      const cx = M + [0, c1, c1 + c2][col];
+      doc.text('NOME', cx + P, y, {});
+      doc.text('VALOR', cx + [c1, c2, c3][col] - 45, y, { width: 42, align: 'right' });
+    }
+    doc.fillColor('#000000');
+    y += lh;
+
     doc.fontSize(FS).font('Helvetica');
     for (let i = 0; i < linhas; i++) {
       const rowY = y + i * lh;
@@ -364,9 +382,9 @@ export class DacteGenerator {
       }
     }
 
-    const boxH = Math.max(linhas * lh + 4, 40);
-    this.box(doc, M, y - 2, c1 + c2 + c3, boxH);
-    this.box(doc, M + c1 + c2 + c3, y - 2, c4, boxH);
+    const boxH = Math.max(linhas * lh + 4, 40) + lh;
+    this.box(doc, M, y - 2 - lh, c1 + c2 + c3, boxH);
+    this.box(doc, M + c1 + c2 + c3, y - 2 - lh, c4, boxH);
 
     doc.fontSize(FS).font('Helvetica');
     doc.text('VALOR TOTAL DO SERVICO', M + c1 + c2 + c3 + P, y - 1, { width: c4 - P * 2, align: 'center' });
@@ -380,7 +398,7 @@ export class DacteGenerator {
       width: c4, align: 'center'
     });
 
-    return y + boxH;
+    return y - 2 - lh + boxH;
   }
 
   // === INFORMACOES RELATIVAS AO IMPOSTO ===

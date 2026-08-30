@@ -38,9 +38,9 @@ export const SAMPLE_CTE_XML = `<?xml version="1.0" encoding="UTF-8"?>
 <UFFim>PB</UFFim>
 <retira>1</retira>
 <indIEToma>1</indIEToma>
-<toma03>
+<toma3>
 <toma>0</toma>
-</toma03>
+</toma3>
 </ide>
 <emit>
 <CNPJ>12345678000195</CNPJ>
