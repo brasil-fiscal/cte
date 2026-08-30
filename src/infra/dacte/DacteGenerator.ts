@@ -386,17 +386,17 @@ export class DacteGenerator {
 
     this.box(doc, x, y, w, h);
     this.label(doc, 'NOME DA SEGURADORA', x + P, y + P);
-    this.val(doc, d.seguro.nomeSeguradora, x + P, y + P + 4, w - P * 2, true);
-    y += 8;
+    this.val(doc, d.seguro.nomeSeguradora, x + 90, y + P, w - 90 - P, true);
 
-    this.label(doc, 'RESPONSAVEL', x + P, y + P);
-    this.val(doc, d.seguro.responsavel ?? '', x + P, y + P + 4, cw - P * 2);
+    const ly = y + 12;
+    this.label(doc, 'RESPONSAVEL', x + P, ly);
+    this.val(doc, d.seguro.responsavel ?? '', x + 60, ly, cw - 60 - P);
 
-    this.label(doc, 'NUMERO DA APOLICE', x + cw, y + P);
-    this.val(doc, d.seguro.numeroApolice ?? '', x + cw, y + P + 4, cw - P * 2);
+    this.label(doc, 'NUMERO DA APOLICE', x + cw, ly);
+    this.val(doc, d.seguro.numeroApolice ?? '', x + cw + 75, ly, cw - 75 - P);
 
-    this.label(doc, 'NUMERO DA AVERBACAO', x + cw * 2, y + P);
-    this.val(doc, d.seguro.numeroAverbacao ?? '', x + cw * 2, y + P + 4, cw - P * 2);
+    this.label(doc, 'NUMERO DA AVERBACAO', x + cw * 2, ly);
+    this.val(doc, d.seguro.numeroAverbacao ?? '', x + cw * 2 + 85, ly, cw - 85 - P);
   }
 
   // === COMPONENTES DO VALOR DA PRESTACAO ===
