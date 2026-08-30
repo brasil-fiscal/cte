@@ -116,7 +116,7 @@ export class DacteGenerator {
 
   // === CABECALHO ===
   private cabecalho(doc: PdfDoc, d: DacteData, y: number): number {
-    const h = 92;
+    const h = 75;
     const c1 = W * 0.38, c2 = W * 0.47, c3 = W * 0.15;
 
     // Col 1: Emitente
@@ -136,7 +136,7 @@ export class DacteGenerator {
       width: c1 - P * 2
     });
 
-    // Col 2: DACTE title + identificacao + barcode
+    // Col 2: DACTE title + identificacao (sem barcode aqui — ganha linha propria abaixo)
     const x2 = M + c1;
     this.box(doc, x2, y, c2, h);
     doc.fontSize(FL).font('Helvetica-Bold');
@@ -146,7 +146,7 @@ export class DacteGenerator {
       width: c2 - 8, align: 'center'
     });
 
-    const idRowY = y + 30;
+    const idRowY = y + 32;
     const idCols = [
       ['MODELO', d.modelo], ['SERIE', d.serie], ['NUMERO', d.numero], ['FL', '1/1']
     ];
@@ -160,12 +160,6 @@ export class DacteGenerator {
     this.label(doc, 'DATA E HORA DE EMISSAO', ix, idRowY);
     this.val(doc, d.dataEmissao, ix, idRowY + 8, (c2 - 8) * 0.36 - 4);
 
-    this.renderBarcode(doc, d.chaveAcesso, x2 + 10, y + 48, c2 - 20, 20);
-    doc.fontSize(FS).font('Helvetica-Bold');
-    doc.text('CHAVE DE ACESSO', x2 + P, y + 70, {});
-    doc.fontSize(F).font('Helvetica');
-    doc.text(d.chaveAcesso.replace(/(\d{4})/g, '$1 ').trim(), x2 + P, y + 79, { width: c2 - P * 2 });
-
     // Col 3: Modal
     const x3 = M + c1 + c2;
     this.box(doc, x3, y, c3, h);
@@ -175,6 +169,30 @@ export class DacteGenerator {
     doc.text(d.modalTexto, x3, y + 12, { width: c3, align: 'center' });
 
     y += h;
+
+    // Linha propria pro codigo de barras — largo e legivel, nao espremido
+    // numa coluna estreita do cabecalho.
+    const barH = 34;
+    this.box(doc, M, y, W, barH);
+    doc.fontSize(FS).font('Helvetica-Bold').fillColor('#000000');
+    doc.text('CHAVE DE ACESSO', M + P, y + 2, { width: W - P * 2, align: 'center' });
+    this.renderBarcode(doc, d.chaveAcesso, M + W * 0.15, y + 10, W * 0.7, 18);
+    doc.fontSize(F).font('Helvetica');
+    doc.text(d.chaveAcesso.replace(/(\d{4})/g, '$1 ').trim(), M + P, y + 29, {
+      width: W - P * 2, align: 'center'
+    });
+    y += barH;
+
+    // Linha de consulta de autenticidade (campo de conteudo variavel do
+    // Manual do DACTE, secao 1.23 — obrigatorio logo abaixo da chave/barcode)
+    const consultaH = 10;
+    this.box(doc, M, y, W, consultaH);
+    doc.fontSize(FS).font('Helvetica').fillColor('#000000');
+    doc.text(
+      'Consulta de autenticidade no portal nacional do CT-e, no site da Sefaz Autorizadora, ou em http://www.cte.fazenda.gov.br',
+      M + P, y + 3, { width: W - P * 2, align: 'center' }
+    );
+    y += consultaH;
 
     // Tipo CTe / Tipo Servico
     const tRowH = RH;
@@ -324,29 +342,61 @@ export class DacteGenerator {
     this.val(doc, d.outrasCaracteristicasCarga ?? '', M + c1 + P, y + 11, c2 - P * 2);
 
     this.box(doc, M + c1 + c2, y, c3, RH);
-    this.label(doc, 'VALOR TOTAL DA CARGA', M + c1 + c2 + P, y + P);
-    this.valRight(doc, this.fmtNum(d.prestacao.valorTotal, 2), M + c1 + c2 + P, y + 11, c3 - P * 2);
+    this.label(doc, 'VALOR TOTAL DA MERCADORIA', M + c1 + c2 + P, y + P);
+    this.valRight(doc, this.fmtNum(d.valorCarga, 2), M + c1 + c2 + P, y + 11, c3 - P * 2);
 
     y += RH;
 
+    // Linha um pouco mais alta que RH: a celula de peso bruto tem 2 linhas
+    // (rotulo "TP MED/UN.MED" + "PESO BRUTO"/valor), que nao cabem no RH
+    // padrao sem estourar o rodape da caixa.
+    const medH = RH + 6;
     const q = [W * 0.25, W * 0.25, W * 0.25, W * 0.13, W * 0.12];
     let x = M;
     for (let i = 0; i < 3; i++) {
-      this.box(doc, x, y, q[i], RH);
+      this.box(doc, x, y, q[i], medH);
       this.label(doc, 'TP MED / UN. MED', x + P, y + P);
       if (i === 0 && d.pesoBruto) {
         this.val(doc, `PESO BRUTO\n${this.fmtNum(d.pesoBruto, 4)} KG`, x + P, y + 10, q[i] - P * 2, true);
       }
       x += q[i];
     }
-    this.box(doc, x, y, q[3], RH);
+    this.box(doc, x, y, q[3], medH);
     this.label(doc, 'CUBAGEM(M3)', x + P, y + P);
     x += q[3];
-    this.box(doc, x, y, q[4], RH);
+    this.box(doc, x, y, q[4], medH);
     this.label(doc, 'QTDE(VOL)', x + P, y + P);
     this.val(doc, d.quantidadeVolumes ? this.fmtNum(d.quantidadeVolumes, 3) : '', x + P, y + 11, q[4] - P * 2, true);
+    y += medH;
 
-    return y + RH;
+    // Seguro fica numa linha propria, largura toda — evita espremer os 5
+    // campos de carga acima numa fracao da largura so' pra abrir espaco.
+    if (d.seguro) {
+      this.seguro(doc, d, M, y, W, RH);
+      y += RH;
+    }
+
+    return y;
+  }
+
+  // === SEGURADORA ===
+  private seguro(doc: PdfDoc, d: DacteData, x: number, y: number, w: number, h: number): void {
+    if (!d.seguro) return;
+    const cw = w / 3;
+
+    this.box(doc, x, y, w, h);
+    this.label(doc, 'NOME DA SEGURADORA', x + P, y + P);
+    this.val(doc, d.seguro.nomeSeguradora, x + P, y + P + 4, w - P * 2, true);
+    y += 8;
+
+    this.label(doc, 'RESPONSAVEL', x + P, y + P);
+    this.val(doc, d.seguro.responsavel ?? '', x + P, y + P + 4, cw - P * 2);
+
+    this.label(doc, 'NUMERO DA APOLICE', x + cw, y + P);
+    this.val(doc, d.seguro.numeroApolice ?? '', x + cw, y + P + 4, cw - P * 2);
+
+    this.label(doc, 'NUMERO DA AVERBACAO', x + cw * 2, y + P);
+    this.val(doc, d.seguro.numeroAverbacao ?? '', x + cw * 2, y + P + 4, cw - P * 2);
   }
 
   // === COMPONENTES DO VALOR DA PRESTACAO ===

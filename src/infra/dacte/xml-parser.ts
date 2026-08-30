@@ -63,6 +63,13 @@ export type DacteRodoviario = {
   readonly motoristaCpf?: string;
 };
 
+export type DacteSeguro = {
+  readonly nomeSeguradora: string;
+  readonly responsavel?: string;
+  readonly numeroApolice?: string;
+  readonly numeroAverbacao?: string;
+};
+
 export type DacteData = {
   readonly chaveAcesso: string;
   readonly modal: string;
@@ -87,8 +94,10 @@ export type DacteData = {
   readonly tomador?: DactePessoa;
   readonly produtoPredominante: string;
   readonly outrasCaracteristicasCarga?: string;
+  readonly valorCarga: string;
   readonly pesoBruto?: string;
   readonly quantidadeVolumes?: string;
+  readonly seguro?: DacteSeguro;
   readonly prestacao: DactePrestacao;
   readonly impostos: readonly DacteImposto[];
   readonly documentosOriginarios: readonly DacteDocumentoOriginario[];
@@ -191,8 +200,10 @@ export function parseCTeXml(xml: string): DacteData {
     tomador: parseTomador(ide, xml, toma4, { rem, dest, exped, receb }),
     produtoPredominante: xmlTag(infCarga, 'proPred') ?? '',
     outrasCaracteristicasCarga: xmlTag(infCarga, 'xOutCat') ?? undefined,
+    valorCarga: xmlTag(infCarga, 'vCarga') ?? '0.00',
     pesoBruto: parsePesoBruto(infCarga),
     quantidadeVolumes: parseQuantidadeVolumes(infCarga),
+    seguro: parseSeguro(xml),
     prestacao: parsePrestacao(vPrest),
     impostos: parseImpostos(xml),
     documentosOriginarios: parseDocumentosOriginarios(xml),
@@ -289,6 +300,29 @@ function parseQuantidadeVolumes(infCarga: string): string | undefined {
     }
   }
   return undefined;
+}
+
+const RESP_SEGURO_TEXTO: Record<string, string> = {
+  '0': 'Remetente',
+  '1': 'Expedidor',
+  '2': 'Recebedor',
+  '3': 'Destinatário',
+  '4': 'Emitente do CT-e',
+  '5': 'Tomador de Serviço'
+};
+
+function parseSeguro(xml: string): DacteSeguro | undefined {
+  const seg = extractBlock(xml, 'seg');
+  const nomeSeguradora = xmlTag(seg, 'xSeg');
+  if (!nomeSeguradora) return undefined;
+
+  const respSeg = xmlTag(seg, 'respSeg');
+  return {
+    nomeSeguradora,
+    responsavel: respSeg ? (RESP_SEGURO_TEXTO[respSeg] ?? respSeg) : undefined,
+    numeroApolice: xmlTag(seg, 'nApol') ?? undefined,
+    numeroAverbacao: xmlTag(seg, 'nAver') ?? undefined
+  };
 }
 
 function parsePrestacao(vPrest: string): DactePrestacao {

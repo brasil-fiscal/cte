@@ -56,8 +56,31 @@ describe('dacte xml-parser', () => {
   it('deve extrair dados da carga', () => {
     const data = parseCTeXml(SAMPLE_CTE_XML);
     assert.equal(data.produtoPredominante, 'PRODUTO TESTE PREDOMINANTE');
+    assert.equal(data.valorCarga, '2909.30');
     assert.equal(data.pesoBruto, '1.00');
     assert.equal(data.quantidadeVolumes, '1.000');
+  });
+
+  it('valorCarga (mercadoria) deve ser diferente do valor da prestacao (frete)', () => {
+    const data = parseCTeXml(SAMPLE_CTE_XML);
+    assert.notEqual(data.valorCarga, data.prestacao.valorTotal);
+  });
+
+  it('deve retornar seguro undefined quando nao ha grupo seg no XML', () => {
+    const data = parseCTeXml(SAMPLE_CTE_XML);
+    assert.equal(data.seguro, undefined);
+  });
+
+  it('deve extrair dados da seguradora quando o grupo seg existe', () => {
+    const comSeguro = SAMPLE_CTE_XML.replace(
+      '</infCarga>',
+      '<seg><xSeg>SEGURADORA TESTE</xSeg><respSeg>0</respSeg><nApol>12345</nApol><nAver>67890</nAver></seg></infCarga>'
+    );
+    const data = parseCTeXml(comSeguro);
+    assert.equal(data.seguro?.nomeSeguradora, 'SEGURADORA TESTE');
+    assert.equal(data.seguro?.responsavel, 'Remetente');
+    assert.equal(data.seguro?.numeroApolice, '12345');
+    assert.equal(data.seguro?.numeroAverbacao, '67890');
   });
 
   it('deve extrair componentes e totais da prestacao', () => {
