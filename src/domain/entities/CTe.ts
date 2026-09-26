@@ -1,59 +1,75 @@
-import { EmitenteProps } from './Emitente';
-import { RemetenteProps } from './Remetente';
-import { DestinatarioProps } from './Destinatario';
+import { MunicipioProps } from './Endereco';
+import {
+  DocumentoProps,
+  EmitenteProps,
+  ParticipanteProps,
+  TomadorProps
+} from './Participantes';
+import { PrestacaoProps } from './Prestacao';
+import { ImpostoProps } from './Imposto';
 import { CargaProps } from './Carga';
+import { DocumentosTransportadosProps } from './Documentos';
+import { ModalRodoviarioProps } from './ModalRodoviario';
 
 export type CTeIdentificacao = {
+  readonly cfop: string;
   readonly naturezaOperacao: string;
-  readonly tipoServico: 0 | 1 | 2 | 3;
-  readonly modal: 1 | 2 | 3 | 4 | 5 | 6;
-  readonly ufInicio: string;
-  readonly municipioInicio: string;
-  readonly ufFim: string;
-  readonly municipioFim: string;
   readonly serie: number;
   readonly numero: number;
+  /** Padrao: agora. */
   readonly dataEmissao?: Date;
-  readonly tipoEmissao?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 9;
-  readonly ambiente?: 1 | 2;
-  readonly tipoCTe?: 0 | 1 | 2 | 3;
-  readonly tomador: 0 | 1 | 2 | 3 | 4;
+  /** cCT de 8 digitos. Gerado quando ausente. */
+  readonly codigoNumerico?: string;
+  /** tpImp: 1 retrato (padrao), 2 paisagem. */
+  readonly formatoImpressao?: 1 | 2;
+  readonly municipioEnvio: MunicipioProps;
+  readonly municipioInicio: MunicipioProps;
+  readonly municipioFim: MunicipioProps;
+  /** O recebedor retira no aeroporto, filial, porto ou estacao? Padrao: false. */
+  readonly retira?: boolean;
+  readonly detalheRetira?: string;
+};
+
+export type ObservacaoCampoProps = {
+  /** xCampo, ate 20 caracteres. */
+  readonly campo: string;
+  readonly texto: string;
+};
+
+export type ObservacoesProps = {
+  /** xObs */
+  readonly observacao?: string;
+  /** ObsCont, ate 10. */
+  readonly contribuinte?: ObservacaoCampoProps[];
+  /** ObsFisco, ate 10. */
+  readonly fisco?: ObservacaoCampoProps[];
+};
+
+export type ResponsavelTecnicoProps = {
+  readonly cnpj: string;
+  readonly contato: string;
+  readonly email: string;
+  readonly telefone: string;
+  /** idCSRT (3 digitos) e CSRT, quando a UF exigir. O hashCSRT e calculado pela lib. */
+  readonly idCSRT?: string;
+  readonly csrt?: string;
 };
 
 export type CTeProps = {
   readonly identificacao: CTeIdentificacao;
   readonly emitente: EmitenteProps;
-  readonly remetente: RemetenteProps;
-  readonly destinatario: DestinatarioProps;
+  readonly tomador: TomadorProps;
+  readonly remetente: ParticipanteProps;
+  readonly expedidor?: ParticipanteProps;
+  readonly recebedor?: ParticipanteProps;
+  readonly destinatario: ParticipanteProps;
+  readonly prestacao: PrestacaoProps;
+  readonly imposto: ImpostoProps;
   readonly carga: CargaProps;
-  readonly valorServico: {
-    readonly valorTotalServico: number;
-    readonly valorReceber: number;
-  };
-  readonly informacoesComplementares?: string;
+  readonly documentos: DocumentosTransportadosProps;
+  readonly rodoviario: ModalRodoviarioProps;
+  readonly observacoes?: ObservacoesProps;
+  /** autXML, ate 10. */
+  readonly autorizadosXml?: DocumentoProps[];
+  readonly responsavelTecnico?: ResponsavelTecnicoProps;
 };
-
-export class CTe {
-  public readonly identificacao: CTeIdentificacao;
-  public readonly emitente: EmitenteProps;
-  public readonly remetente: RemetenteProps;
-  public readonly destinatario: DestinatarioProps;
-  public readonly carga: CargaProps;
-  public readonly valorServico: CTeProps['valorServico'];
-  public readonly informacoesComplementares?: string;
-
-  constructor(props: CTeProps) {
-    this.identificacao = {
-      ...props.identificacao,
-      dataEmissao: props.identificacao.dataEmissao ?? new Date(),
-      tipoEmissao: props.identificacao.tipoEmissao ?? 1,
-      tipoCTe: props.identificacao.tipoCTe ?? 0
-    };
-    this.emitente = props.emitente;
-    this.remetente = props.remetente;
-    this.destinatario = props.destinatario;
-    this.carga = props.carga;
-    this.valorServico = props.valorServico;
-    this.informacoesComplementares = props.informacoesComplementares;
-  }
-}

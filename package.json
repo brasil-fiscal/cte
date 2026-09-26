@@ -1,11 +1,12 @@
 {
   "name": "@brasil-fiscal/cte",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Lib open-source para emissao de CTe (Conhecimento de Transporte Eletronico) em TypeScript.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [
-    "dist"
+    "dist",
+    "schemas"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
@@ -15,7 +16,8 @@
     "prepublishOnly": "npm run build",
     "publish:npm": "npm publish --access public --registry=https://registry.npmjs.org",
     "publish:github": "npm publish --registry=https://npm.pkg.github.com",
-    "publish:all": "npm run publish:npm && npm run publish:github"
+    "publish:all": "npm run publish:npm && npm run publish:github",
+    "homologacao": "tsx examples/homologacao.ts"
   },
   "keywords": [
     "cte",
@@ -44,12 +46,27 @@
     "@typescript-eslint/parser": "^8.58.2",
     "eslint": "^10.2.1",
     "eslint-config-prettier": "^10.1.8",
+    "pdfkit": "^0.18.0",
     "prettier": "^3.8.3",
+    "qrcode": "^1.5.4",
     "tsc-alias": "^1.8.16",
     "tsx": "^4.21.0",
     "typescript": "^6.0.3"
   },
   "dependencies": {
-    "@brasil-fiscal/core": "^1.0.0"
+    "@brasil-fiscal/core": "^1.6.0",
+    "zod": "^4.3.6"
+  },
+  "peerDependencies": {
+    "pdfkit": ">=0.13.0",
+    "qrcode": ">=1.5.0"
+  },
+  "peerDependenciesMeta": {
+    "pdfkit": {
+      "optional": true
+    },
+    "qrcode": {
+      "optional": true
+    }
   }
 }

@@ -1,42 +1,81 @@
 import {
   A1CertificateProvider,
   DefaultXmlSigner,
-  NodeHttpSefazTransport,
-  CertificateProvider,
-  XmlSigner,
-  SefazTransport
+  NodeHttpSefazTransport
 } from '@brasil-fiscal/core';
-
-export type CTeAmbiente = 'homologacao' | 'producao';
+import type { CertificateProvider, SefazTransport, XmlSigner } from '@brasil-fiscal/core';
+import type { CTeDeps } from '@cte/application/deps';
+import { StatusServicoUseCase } from '@cte/application/use-cases/StatusServicoUseCase';
+import { TransmitCTeUseCase } from '@cte/application/use-cases/TransmitCTeUseCase';
+import { ConsultaProtocoloUseCase } from '@cte/application/use-cases/ConsultaProtocoloUseCase';
+import { CancelaCTeUseCase } from '@cte/application/use-cases/CancelaCTeUseCase';
+import type { CancelaInput } from '@cte/application/use-cases/CancelaCTeUseCase';
+import { CartaCorrecaoUseCase } from '@cte/application/use-cases/CartaCorrecaoUseCase';
+import type { CartaCorrecaoInput } from '@cte/application/use-cases/CartaCorrecaoUseCase';
+import { GerarDacteUseCase } from '@cte/application/use-cases/GerarDacteUseCase';
+import type { CTeProps } from '@cte/domain/entities';
+import { CTE_SIGNABLE_ELEMENTS } from '@cte/infra/xml/assinatura';
+import { CTeXmlBuilder } from '@cte/infra/xml/CTeXmlBuilder';
+import { XsdSchemaValidator } from '@cte/infra/schema/XsdSchemaValidator';
+import { getAutorizador } from '@cte/shared/constants/cte-autorizadores';
+import type { CTeAmbiente } from '@cte/shared/constants/cte-autorizadores';
+import type {
+  ConsultaResult,
+  EventoResult,
+  StatusServicoResult,
+  TransmitResult
+} from './types';
 
 export type CTeCoreConfig = {
   readonly pfx: Buffer;
   readonly senha: string;
   readonly ambiente: CTeAmbiente;
+  /** UF do emitente. */
   readonly uf: string;
   readonly xmlSigner?: XmlSigner;
   readonly transport?: SefazTransport;
   readonly certificate?: CertificateProvider;
+  readonly schemaValidator?: XsdSchemaValidator;
 };
 
 export class CTeCore {
-  private readonly certificate: CertificateProvider;
-  private readonly xmlSigner: XmlSigner;
-  private readonly transport: SefazTransport;
-  private readonly ambiente: CTeAmbiente;
-  private readonly uf: string;
-
-  private constructor(config: CTeCoreConfig) {
-    this.certificate = config.certificate ?? new A1CertificateProvider(config.pfx, config.senha);
-    this.xmlSigner = config.xmlSigner ?? new DefaultXmlSigner();
-    this.transport = config.transport ?? new NodeHttpSefazTransport();
-    this.ambiente = config.ambiente;
-    this.uf = config.uf;
-  }
+  private constructor(private readonly deps: CTeDeps) {}
 
   static create(config: CTeCoreConfig): CTeCore {
-    return new CTeCore(config);
+    getAutorizador(config.uf);
+    return new CTeCore({
+      certificate: config.certificate ?? new A1CertificateProvider(config.pfx, config.senha),
+      transport: config.transport ?? new NodeHttpSefazTransport(),
+      xmlSigner: config.xmlSigner ?? new DefaultXmlSigner(CTE_SIGNABLE_ELEMENTS),
+      schemaValidator: config.schemaValidator ?? new XsdSchemaValidator(),
+      xmlBuilder: new CTeXmlBuilder(),
+      ambiente: config.ambiente,
+      uf: config.uf.toUpperCase()
+    });
   }
 
-  // TODO: transmitir(), consultar(), cancelar(), cartaCorrecao(), inutilizar()
+  statusServico(): Promise<StatusServicoResult> {
+    return new StatusServicoUseCase(this.deps).execute();
+  }
+
+  transmitir(cte: CTeProps): Promise<TransmitResult> {
+    return new TransmitCTeUseCase(this.deps).execute(cte);
+  }
+
+  consultarProtocolo(chaveAcesso: string): Promise<ConsultaResult> {
+    return new ConsultaProtocoloUseCase(this.deps).execute(chaveAcesso);
+  }
+
+  cancelar(input: CancelaInput): Promise<EventoResult> {
+    return new CancelaCTeUseCase(this.deps).execute(input);
+  }
+
+  cartaCorrecao(input: CartaCorrecaoInput): Promise<EventoResult> {
+    return new CartaCorrecaoUseCase(this.deps).execute(input);
+  }
+
+  /** PDF do DACTE a partir do xmlProtocolado (ou do CTe sem protocolo, para conferencia). */
+  dacte(xml: string): Promise<Buffer> {
+    return new GerarDacteUseCase().execute(xml);
+  }
 }
