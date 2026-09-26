@@ -1,6 +1,6 @@
 {
   "name": "@brasil-fiscal/cte",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Lib open-source para emissao de CTe (Conhecimento de Transporte Eletronico) em TypeScript.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
