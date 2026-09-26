@@ -1,8 +1,8 @@
 # Roadmap — @brasil-fiscal/cte
 
-## v0.2 — CT-e normal rodoviario
+## v0.3 — CT-e normal rodoviario
 
-**Status:** Implementado; falta homologacao real.
+**Status:** Beta (0.3.0); falta homologacao real.
 
 - [x] Leiaute 4.00 do CT-e normal, servico normal, modal rodoviario
 - [x] Validacao da entrada (zod) e do XML (XSD oficial PL_CTe_400_RTC)
