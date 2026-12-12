@@ -1,3 +1,4 @@
+import { formatCnpj } from '@brasil-fiscal/core';
 import { CTeError } from '@cte/shared/errors/CTeError';
 import { extrairElemento, extrairTodos, valorTag } from '@cte/shared/helpers/xml-extract';
 
@@ -106,13 +107,13 @@ function dataHora(valor: string | undefined): string | undefined {
 }
 
 export function formatarDocumento(doc: string): string {
-  if (/^\d{14}$/.test(doc)) return doc.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
+  if (/^[0-9A-Z]{12}\d{2}$/.test(doc)) return formatCnpj(doc);
   if (/^\d{11}$/.test(doc)) return doc.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4');
   return doc;
 }
 
 export function formatarChave(chave: string): string {
-  return chave.replace(/(\d{4})(?=\d)/g, '$1 ');
+  return chave.replace(/([0-9A-Z]{4})(?=[0-9A-Z])/g, '$1 ');
 }
 
 function participante(grupo: string | undefined, tagEndereco: string): DacteParticipante | undefined {
@@ -174,7 +175,7 @@ export function parseDacte(xml: string): DacteData {
   const qrCode = texto(xml, 'qrCodCTe');
 
   return {
-    chave: infCte.match(/Id="CTe(\d{44})"/)?.[1] ?? '',
+    chave: infCte.match(/Id="CTe([0-9A-Z]{44})"/)?.[1] ?? '',
     numero: texto(ide, 'nCT') ?? '',
     serie: texto(ide, 'serie') ?? '',
     dataEmissao: dataHora(texto(ide, 'dhEmi')) ?? '',

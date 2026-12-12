@@ -97,6 +97,19 @@ describe('parseDacte', () => {
     assert.throws(() => parseDacte('<nfeProc/>'), CTeError);
   });
 
+  it('CT-e de emitente com CNPJ alfanumerico: chave e documento formatados', async () => {
+    const base = cteValido();
+    const d = parseDacte(
+      await cteProc({ ...base, emitente: { ...base.emitente, cnpj: '12ABC34501DE35' } })
+    );
+    assert.match(d.chave, /^51\d{4}12ABC34501DE35\d{24}$/);
+    assert.equal(d.emitente.documento, '12.ABC.345/01DE-35');
+  });
+
+  it('formatarChave agrupa de 4 em 4, com letras', () => {
+    assert.equal(formatarChave('5126091 2ABC'.replace(' ', '')), '5126 0912 ABC');
+  });
+
   it('formatarChave agrupa de 4 em 4', () => {
     assert.equal(formatarChave('12345678'), '1234 5678');
   });

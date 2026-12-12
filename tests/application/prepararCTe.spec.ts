@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { calcMod11 } from '@brasil-fiscal/core';
 import { prepararCTe } from '@cte/application/prepararCTe';
 import type { CTeProps } from '@cte/domain/entities';
 import { CTeSchemaError, CTeValidationError } from '@cte/shared/errors';
@@ -289,5 +290,20 @@ describe('CNPJ alfanumerico fora do emitente', () => {
       depsPreparo()
     );
     assert.ok(r.xml.includes('<rem><CNPJ>12ABC34501DE35</CNPJ>'));
+  });
+});
+
+describe('CNPJ alfanumerico no emitente', () => {
+  it('entra na chave, o DV usa ASCII - 48 e o CT-e assinado passa no XSD', async () => {
+    const base = cteValido();
+    const r = prepararCTe(
+      { ...base, emitente: { ...base.emitente, cnpj: '12ABC34501DE35' } },
+      await certificadoDeTeste(),
+      depsPreparo()
+    );
+    assert.equal(r.chave.slice(6, 20), '12ABC34501DE35');
+    assert.equal(r.chave.slice(-1), String(calcMod11(r.chave.slice(0, 43))));
+    assert.ok(r.xml.includes(`Id="CTe${r.chave}"`));
+    assert.ok(r.xml.includes('<emit><CNPJ>12ABC34501DE35</CNPJ>'));
   });
 });

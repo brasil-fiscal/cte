@@ -17,6 +17,7 @@ Lib open-source em TypeScript para emissao de **CT-e (Conhecimento de Transporte
 - IBS/CBS (reforma tributaria) com tributacao integral, opcional
 - Documentos transportados: NF-e (chave), NF modelo 01/04 e outros
 - Todos os autorizadores: MG, MS, MT, PR, RS, SP, SVRS e SVSP
+- CNPJ alfanumerico em todos os participantes, inclusive o emitente (chave de acesso e codigo de barras do DACTE)
 
 Ainda nao cobre: CT-e complementar/anulacao/substituicao, subcontratacao e redespacho, outros modais, CT-e OS, contingencia (EPEC/SVC) e os demais eventos. Veja o [ROADMAP](ROADMAP.md).
 

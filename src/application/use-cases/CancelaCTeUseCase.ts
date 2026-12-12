@@ -5,6 +5,7 @@ import { buildEvCancCTe } from '@cte/infra/xml/evento';
 import { CTeValidationError } from '@cte/shared/errors/CTeValidationError';
 import type { CampoInvalido } from '@cte/shared/errors/CTeValidationError';
 import { enviarEvento } from './enviarEvento';
+import { CHAVE_ACESSO } from '@cte/shared/helpers/chave-acesso';
 
 export type CancelaInput = {
   readonly chaveAcesso: string;
@@ -21,8 +22,8 @@ export class CancelaCTeUseCase {
   async execute(input: CancelaInput): Promise<EventoResult> {
     const justificativa = input.justificativa.trim();
     const erros: CampoInvalido[] = [];
-    if (!/^\d{44}$/.test(input.chaveAcesso)) {
-      erros.push({ campo: 'chaveAcesso', mensagem: 'chave de acesso tem 44 digitos' });
+    if (!CHAVE_ACESSO.test(input.chaveAcesso)) {
+      erros.push({ campo: 'chaveAcesso', mensagem: 'chave de acesso tem 44 posicoes' });
     }
     if (!/^\d{15}$/.test(input.protocolo)) {
       erros.push({ campo: 'protocolo', mensagem: 'protocolo de autorizacao tem 15 digitos' });

@@ -1,6 +1,6 @@
 import type { DacteData, DacteParticipante } from './dacte-parser';
 import { formatarChave } from './dacte-parser';
-import { encodeCode128C, getBarcodeWidth } from './barcode128';
+import { encodeChaveAcesso, getBarcodeWidth } from './barcode128';
 import { CTeError } from '@cte/shared/errors/CTeError';
 
 interface PdfDoc {
@@ -339,7 +339,7 @@ export class DacteGenerator {
 
   private renderBarcode(doc: PdfDoc, chave: string, x: number, y: number, maxW: number, h: number): void {
     try {
-      const barras = encodeCode128C(chave);
+      const barras = encodeChaveAcesso(chave);
       const escala = maxW / getBarcodeWidth(barras);
       for (const barra of barras) {
         if (barra.isBar) doc.rect(x + barra.x * escala, y, barra.width * escala, h).fill('black');

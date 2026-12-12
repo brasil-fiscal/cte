@@ -20,6 +20,9 @@ export type ChaveCTe = {
   readonly cDV: string;
 };
 
+/** 44 posicoes; o CNPJ do emitente (posicoes 7 a 20) pode ser alfanumerico. */
+export const CHAVE_ACESSO = /^\d{6}[0-9A-Z]{12}\d{26}$/;
+
 export function codigoUF(uf: string): string {
   const codigo = UF_CODES[uf.toUpperCase()];
   if (!codigo) {

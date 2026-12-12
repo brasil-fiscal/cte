@@ -5,7 +5,7 @@ import { assertValido } from '@cte/infra/schema/assertValido';
 import { buildEnvelope, soapAction } from '@cte/infra/sefaz/soap';
 import { parseRetConsSitCTe } from '@cte/infra/sefaz/retornos';
 import { getCTeUrl } from '@cte/shared/constants/cte-autorizadores';
-import { ufDoCodigo } from '@cte/shared/helpers/chave-acesso';
+import { CHAVE_ACESSO, ufDoCodigo } from '@cte/shared/helpers/chave-acesso';
 import { CTeValidationError } from '@cte/shared/errors/CTeValidationError';
 import { CTE_NAMESPACE, VERSAO_CTE } from '@cte/shared/namespace';
 
@@ -13,9 +13,9 @@ export class ConsultaProtocoloUseCase {
   constructor(private readonly deps: CTeDeps) {}
 
   async execute(chaveAcesso: string): Promise<ConsultaResult> {
-    if (!/^\d{44}$/.test(chaveAcesso)) {
+    if (!CHAVE_ACESSO.test(chaveAcesso)) {
       throw new CTeValidationError([
-        { campo: 'chaveAcesso', mensagem: 'chave de acesso tem 44 digitos' }
+        { campo: 'chaveAcesso', mensagem: 'chave de acesso tem 44 posicoes' }
       ]);
     }
 

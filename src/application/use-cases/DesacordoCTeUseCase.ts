@@ -6,6 +6,7 @@ import { buildEvCancPrestDesacordo, buildEvPrestDesacordo } from '@cte/infra/xml
 import { CTeValidationError } from '@cte/shared/errors/CTeValidationError';
 import type { CampoInvalido } from '@cte/shared/errors/CTeValidationError';
 import { enviarEvento } from './enviarEvento';
+import { CHAVE_ACESSO } from '@cte/shared/helpers/chave-acesso';
 
 export type DesacordoInput = {
   readonly chaveAcesso: string;
@@ -24,8 +25,8 @@ export type CancelaDesacordoInput = {
 
 function validarBase(chave: string, tomador: DocumentoProps): CampoInvalido[] {
   const erros: CampoInvalido[] = [];
-  if (!/^\d{44}$/.test(chave)) {
-    erros.push({ campo: 'chaveAcesso', mensagem: 'chave de acesso tem 44 digitos' });
+  if (!CHAVE_ACESSO.test(chave)) {
+    erros.push({ campo: 'chaveAcesso', mensagem: 'chave de acesso tem 44 posicoes' });
   }
   const { cnpj, cpf } = tomador;
   if ((cnpj === undefined) === (cpf === undefined)) {

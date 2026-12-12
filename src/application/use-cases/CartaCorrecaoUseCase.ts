@@ -6,6 +6,7 @@ import type { CorrecaoProps } from '@cte/infra/xml/evento';
 import { CTeValidationError } from '@cte/shared/errors/CTeValidationError';
 import type { CampoInvalido } from '@cte/shared/errors/CTeValidationError';
 import { enviarEvento } from './enviarEvento';
+import { CHAVE_ACESSO } from '@cte/shared/helpers/chave-acesso';
 
 export type { CorrecaoProps } from '@cte/infra/xml/evento';
 
@@ -26,8 +27,8 @@ export class CartaCorrecaoUseCase {
 
   async execute(input: CartaCorrecaoInput): Promise<EventoResult> {
     const erros: CampoInvalido[] = [];
-    if (!/^\d{44}$/.test(input.chaveAcesso)) {
-      erros.push({ campo: 'chaveAcesso', mensagem: 'chave de acesso tem 44 digitos' });
+    if (!CHAVE_ACESSO.test(input.chaveAcesso)) {
+      erros.push({ campo: 'chaveAcesso', mensagem: 'chave de acesso tem 44 posicoes' });
     }
     if (!Number.isInteger(input.sequencia) || input.sequencia < 1 || input.sequencia > 999) {
       erros.push({ campo: 'sequencia', mensagem: 'sequencia de 1 a 999' });

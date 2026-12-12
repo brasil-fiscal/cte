@@ -43,14 +43,18 @@ describe('validarCTe', () => {
     assert.ok(campos.includes('tomador.tipo'), campos.join());
   });
 
-  it('CNPJ alfanumerico ainda nao e suportado, com mensagem clara', () => {
+  it('emitente com CNPJ alfanumerico e aceito', () => {
     const base = cteValido();
-    try {
-      validarCTe({ ...base, emitente: { ...base.emitente, cnpj: '12ABC34501DE35' } });
-      assert.fail('esperado erro');
-    } catch (err) {
-      assert.ok(err instanceof CTeValidationError);
-      assert.match(err.message, /alfanumerico/);
+    validarCTe({ ...base, emitente: { ...base.emitente, cnpj: '12ABC34501DE35' } });
+  });
+
+  it('CNPJ do emitente com minuscula ou letra no DV e recusado', () => {
+    const base = cteValido();
+    for (const cnpj of ['12abc34501de35', '12ABC34501DE3A']) {
+      const campos = camposComErro(() =>
+        validarCTe({ ...base, emitente: { ...base.emitente, cnpj } })
+      );
+      assert.ok(campos.includes('emitente.cnpj'), `${cnpj}: ${campos.join()}`);
     }
   });
 

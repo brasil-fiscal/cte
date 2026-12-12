@@ -11,11 +11,8 @@ const texto = (max: number): z.ZodString => z.string().trim().min(1).max(max);
 const uf = z.enum(UFS);
 const valor = z.number().finite().nonnegative();
 const percentual = z.number().finite().min(0).max(100);
+/** Numerico ou alfanumerico (desde jul/2026), inclusive no emitente. */
 const cnpj = z
-  .string()
-  .regex(/^\d{14}$/, 'CNPJ deve ter 14 digitos numericos (CNPJ alfanumerico ainda nao suportado)');
-/** CNPJ alfanumerico (desde jul/2026): aceito onde nao entra na chave de acesso deste CT-e. */
-const cnpjAlfanumerico = z
   .string()
   .regex(/^[A-Z0-9]{12}\d{2}$/, 'CNPJ com 12 letras/digitos e 2 digitos verificadores');
 const cpf = z.string().regex(/^\d{11}$/, 'CPF deve ter 11 digitos numericos');
@@ -48,7 +45,7 @@ const endereco = z.object({
 });
 
 const participanteBase = z.object({
-  cnpj: cnpjAlfanumerico.optional(),
+  cnpj: cnpj.optional(),
   cpf: cpf.optional(),
   inscricaoEstadual: ieParticipante.optional(),
   nome: texto(60),
@@ -276,7 +273,7 @@ const cteSchema = z
     autorizadosXml: z
       .array(
         z
-          .object({ cnpj: cnpjAlfanumerico.optional(), cpf: cpf.optional() })
+          .object({ cnpj: cnpj.optional(), cpf: cpf.optional() })
           .refine(umDocumento, { message: MSG_DOCUMENTO, path: ['cnpj'] })
       )
       .max(10)

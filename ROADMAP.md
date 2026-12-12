@@ -11,6 +11,7 @@
 - [x] Cancelamento e carta de correcao, com procEventoCTe
 - [x] IBS/CBS com tributacao integral (opcional)
 - [x] DACTE retrato A4
+- [x] CNPJ alfanumerico em todos os participantes, inclusive o emitente (chave e codigo de barras Code 128A)
 - [x] Prestacao do servico em desacordo (610110/610111) e distribuicao de DF-e por NSU
 - [ ] Homologacao real (`npm run homologacao`) — criterio para a 1.0
 
@@ -23,4 +24,3 @@
 - Eventos: comprovante e insucesso de entrega, GTV
 - Outros modais e multimodal; CT-e OS (modelo 67) e CT-e Simplificado
 - DACTE paisagem
-- CNPJ alfanumerico (depende do calculo de DV no @brasil-fiscal/core)
