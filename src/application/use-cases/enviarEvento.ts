@@ -5,6 +5,7 @@ import type { EventoResult } from '@cte/core/types';
 import type { DocumentoProps } from '@cte/domain/entities';
 import { assertValido, comNamespace } from '@cte/infra/schema/assertValido';
 import { buildEventoCTe } from '@cte/infra/xml/evento';
+import type { TpEvento } from '@cte/infra/xml/evento';
 import { buildEnvelope, soapAction } from '@cte/infra/sefaz/soap';
 import { parseRetEventoCTe } from '@cte/infra/sefaz/retornos';
 import { montarProcEventoCTe } from '@cte/infra/sefaz/proc';
@@ -16,11 +17,11 @@ const REGISTRADO = new Set(['134', '135', '136']);
 
 export type EventoEnvio = {
   readonly chave: string;
-  readonly tpEvento: '110111' | '110110';
+  readonly tpEvento: TpEvento;
   readonly nSeqEvento: number;
   readonly detalhe: string;
-  readonly schemaDetalhe: 'evCancCTe' | 'evCCeCTe';
-  /** Padrao: CNPJ do emitente, tirado da chave. */
+  readonly schemaDetalhe: 'evCancCTe' | 'evCCeCTe' | 'evPrestDesacordo' | 'evCancPrestDesacordo';
+  /** Padrao: documento do emitente, tirado da chave. No desacordo e o tomador. */
   readonly autor?: DocumentoProps;
 };
 

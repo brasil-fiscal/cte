@@ -9,6 +9,8 @@ Lib open-source em TypeScript para emissao de **CT-e (Conhecimento de Transporte
 - CT-e **normal** (`tpCTe` 0), servico **normal** (`tpServ` 0), modal **rodoviario**, leiaute **4.00**
 - Status do servico, emissao (recepcao sincrona), consulta pela chave
 - Cancelamento (110111) e carta de correcao (110110), com `procEventoCTe` montado
+- Prestacao do servico em desacordo (610110) e seu cancelamento (610111), pelo tomador
+- Distribuicao de DF-e por NSU (Ambiente Nacional): CT-e e eventos de interesse do CNPJ
 - DACTE em PDF, retrato A4, com codigo de barras e QR Code
 - Tomador remetente, expedidor, recebedor, destinatario ou terceiro
 - ICMS 00, 20, 40/41/51, 60, 90, outra UF e Simples Nacional; partilha com a UF de fim
@@ -16,7 +18,7 @@ Lib open-source em TypeScript para emissao de **CT-e (Conhecimento de Transporte
 - Documentos transportados: NF-e (chave), NF modelo 01/04 e outros
 - Todos os autorizadores: MG, MS, MT, PR, RS, SP, SVRS e SVSP
 
-Ainda nao cobre: CT-e complementar/anulacao/substituicao, subcontratacao e redespacho, outros modais, CT-e OS, contingencia (EPEC/SVC) e outros eventos. Veja o [ROADMAP](ROADMAP.md).
+Ainda nao cobre: CT-e complementar/anulacao/substituicao, subcontratacao e redespacho, outros modais, CT-e OS, contingencia (EPEC/SVC) e os demais eventos. Veja o [ROADMAP](ROADMAP.md).
 
 ## Instalacao
 
@@ -122,6 +124,25 @@ await cte.cartaCorrecao({
 });
 
 const pdf = await cte.dacte(r.xmlProtocolado);
+```
+
+### Lado do tomador: desacordo e distribuicao
+
+```typescript
+// O tomador e o autor do evento (CNPJ ou CPF); vai ao autorizador da UF do emitente.
+const d = await cte.desacordo({
+  chaveAcesso: chave,
+  tomador: { cnpj: '11444777000161' },
+  observacao: 'MERCADORIA ENTREGUE AVARIADA NO DESTINO'
+});
+await cte.cancelarDesacordo({ chaveAcesso: chave, tomador: { cnpj: '11444777000161' }, protocoloDesacordo: d.protocolo! });
+
+// Ate 50 documentos por chamada; repita com o ultNSU devolvido enquanto ultNSU < maxNSU.
+const lote = await cte.distribuicao({ cnpj: '11444777000161', ultNSU: '0' });
+for (const doc of lote.documentos) {
+  doc.schema; // procCTe_v4.00.xsd, procEventoCTe_v4.00.xsd...
+  doc.xml; // ja descompactado
+}
 ```
 
 ## Homologacao

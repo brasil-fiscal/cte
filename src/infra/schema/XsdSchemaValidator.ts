@@ -12,6 +12,8 @@ export type CTeSchemaDocument =
   | 'eventoCTe'
   | 'evCancCTe'
   | 'evCCeCTe'
+  | 'evPrestDesacordo'
+  | 'evCancPrestDesacordo'
   | 'procEventoCTe'
   | 'consSitCTe'
   | 'consStatServCTe';
@@ -23,6 +25,8 @@ const SCHEMA_FILES: Record<CTeSchemaDocument, string> = {
   eventoCTe: 'eventoCTe_v4.00.xsd',
   evCancCTe: 'evCancCTe_v4.00.xsd',
   evCCeCTe: 'evCCeCTe_v4.00.xsd',
+  evPrestDesacordo: 'evPrestDesacordo_v4.00.xsd',
+  evCancPrestDesacordo: 'evCancPrestDesacordo_v4.00.xsd',
   procEventoCTe: 'procEventoCTe_v4.00.xsd',
   consSitCTe: 'consSitCTe_v4.00.xsd',
   consStatServCTe: 'consStatServCTe_v4.00.xsd'

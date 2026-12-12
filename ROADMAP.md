@@ -11,6 +11,7 @@
 - [x] Cancelamento e carta de correcao, com procEventoCTe
 - [x] IBS/CBS com tributacao integral (opcional)
 - [x] DACTE retrato A4
+- [x] Prestacao do servico em desacordo (610110/610111) e distribuicao de DF-e por NSU
 - [ ] Homologacao real (`npm run homologacao`) — criterio para a 1.0
 
 ## Proximas fases
@@ -19,7 +20,7 @@
 - Subcontratacao e redespacho (`tpServ` 1 a 4, `docAnt`)
 - Rodoviario completo: ocorrencias (`occ`), veiculos, vale-pedagio
 - Contingencia: EPEC, SVC-RS e SVC-SP
-- Eventos: prestacao em desacordo, comprovante e insucesso de entrega, GTV
+- Eventos: comprovante e insucesso de entrega, GTV
 - Outros modais e multimodal; CT-e OS (modelo 67) e CT-e Simplificado
 - DACTE paisagem
 - CNPJ alfanumerico (depende do calculo de DV no @brasil-fiscal/core)
