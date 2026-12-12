@@ -7,7 +7,9 @@ export type {
   StatusServicoResult,
   TransmitResult,
   ConsultaResult,
-  EventoResult
+  EventoResult,
+  DistribuicaoResult,
+  DocumentoDistribuidoResult
 } from './core/types';
 
 // Entrada
@@ -17,6 +19,11 @@ export type {
   CartaCorrecaoInput,
   CorrecaoProps
 } from './application/use-cases/CartaCorrecaoUseCase';
+export type {
+  DesacordoInput,
+  CancelaDesacordoInput
+} from './application/use-cases/DesacordoCTeUseCase';
+export type { DistribuicaoInput } from './application/use-cases/DistribuicaoDFeUseCase';
 
 // Erros
 export {
@@ -34,11 +41,7 @@ export type { CampoInvalido } from './shared/errors';
 export { XsdSchemaValidator } from './infra/schema/XsdSchemaValidator';
 export type { CTeSchemaDocument } from './infra/schema/XsdSchemaValidator';
 export { getAutorizador, getCTeUrl } from './shared/constants/cte-autorizadores';
-export type {
-  CTeAmbiente,
-  CTeAutorizador,
-  CTeServico
-} from './shared/constants/cte-autorizadores';
+export type { CTeAmbiente, CTeAutorizador, CTeServico } from './shared/constants/cte-autorizadores';
 
 // Reexports do core
 export {

@@ -2,14 +2,17 @@ import type { DocumentoProps } from '@cte/domain/entities';
 import { documento, tag } from '@cte/infra/xml/xml';
 import { CTE_NAMESPACE, VERSAO_CTE } from '@cte/shared/namespace';
 
+/** 110111 cancelamento, 110110 CC-e, 610110/610111 prestacao em desacordo e seu cancelamento. */
+export type TpEvento = '110111' | '110110' | '610110' | '610111';
+
 export type EventoParams = {
   readonly chave: string;
   readonly tpAmb: '1' | '2';
   readonly autor: DocumentoProps;
-  readonly tpEvento: '110111' | '110110';
+  readonly tpEvento: TpEvento;
   readonly nSeqEvento: number;
   readonly dhEvento: string;
-  /** XML do detalhe (evCancCTe ou evCCeCTe), sem namespace. */
+  /** XML do detalhe (evCancCTe, evCCeCTe, evPrestDesacordo...), sem namespace. */
   readonly detalhe: string;
 };
 
@@ -81,5 +84,26 @@ export function buildEvCCeCTe(correcoes: CorrecaoProps[]): string {
     infCorrecao +
     tag('xCondUso', X_COND_USO_CCE) +
     '</evCCeCTe>'
+  );
+}
+
+/** Evento 610110: o tomador declara que o servico foi prestado em desacordo. */
+export function buildEvPrestDesacordo(xObs: string): string {
+  return (
+    '<evPrestDesacordo>' +
+    tag('descEvento', 'Prestacao do Servico em Desacordo') +
+    tag('indDesacordoOper', '1') +
+    tag('xObs', xObs) +
+    '</evPrestDesacordo>'
+  );
+}
+
+/** Evento 610111: cancela o desacordo registrado com o protocolo informado. */
+export function buildEvCancPrestDesacordo(nProtEvPrestDes: string): string {
+  return (
+    '<evCancPrestDesacordo>' +
+    tag('descEvento', 'Cancelamento Prestacao do Servico em Desacordo') +
+    tag('nProtEvPrestDes', nProtEvPrestDes) +
+    '</evCancPrestDesacordo>'
   );
 }

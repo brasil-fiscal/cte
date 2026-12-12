@@ -12,6 +12,13 @@ import { CancelaCTeUseCase } from '@cte/application/use-cases/CancelaCTeUseCase'
 import type { CancelaInput } from '@cte/application/use-cases/CancelaCTeUseCase';
 import { CartaCorrecaoUseCase } from '@cte/application/use-cases/CartaCorrecaoUseCase';
 import type { CartaCorrecaoInput } from '@cte/application/use-cases/CartaCorrecaoUseCase';
+import { DesacordoCTeUseCase } from '@cte/application/use-cases/DesacordoCTeUseCase';
+import type {
+  CancelaDesacordoInput,
+  DesacordoInput
+} from '@cte/application/use-cases/DesacordoCTeUseCase';
+import { DistribuicaoDFeUseCase } from '@cte/application/use-cases/DistribuicaoDFeUseCase';
+import type { DistribuicaoInput } from '@cte/application/use-cases/DistribuicaoDFeUseCase';
 import { GerarDacteUseCase } from '@cte/application/use-cases/GerarDacteUseCase';
 import type { CTeProps } from '@cte/domain/entities';
 import { CTE_SIGNABLE_ELEMENTS } from '@cte/infra/xml/assinatura';
@@ -21,6 +28,7 @@ import { getAutorizador } from '@cte/shared/constants/cte-autorizadores';
 import type { CTeAmbiente } from '@cte/shared/constants/cte-autorizadores';
 import type {
   ConsultaResult,
+  DistribuicaoResult,
   EventoResult,
   StatusServicoResult,
   TransmitResult
@@ -72,6 +80,21 @@ export class CTeCore {
 
   cartaCorrecao(input: CartaCorrecaoInput): Promise<EventoResult> {
     return new CartaCorrecaoUseCase(this.deps).execute(input);
+  }
+
+  /** Tomador registra a prestacao do servico em desacordo (evento 610110). */
+  desacordo(input: DesacordoInput): Promise<EventoResult> {
+    return new DesacordoCTeUseCase(this.deps).registrar(input);
+  }
+
+  /** Cancela o desacordo registrado (evento 610111). */
+  cancelarDesacordo(input: CancelaDesacordoInput): Promise<EventoResult> {
+    return new DesacordoCTeUseCase(this.deps).cancelar(input);
+  }
+
+  /** CT-e e eventos de interesse do CNPJ, por NSU (Ambiente Nacional). */
+  distribuicao(input: DistribuicaoInput): Promise<DistribuicaoResult> {
+    return new DistribuicaoDFeUseCase(this.deps).execute(input);
   }
 
   /** PDF do DACTE a partir do xmlProtocolado (ou do CTe sem protocolo, para conferencia). */

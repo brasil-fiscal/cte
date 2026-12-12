@@ -43,3 +43,23 @@ export type EventoResult = {
   /** procEventoCTe (eventoCTe assinado + retEventoCTe). */
   readonly xmlProtocolado: string;
 };
+
+export type DocumentoDistribuidoResult = {
+  readonly nsu: string;
+  /** Ex.: procCTe_v4.00.xsd, procEventoCTe_v4.00.xsd. */
+  readonly schema: string;
+  /** XML ja descompactado. */
+  readonly xml: string;
+};
+
+/** Rejeicao nao chega aqui: lanca SefazRejectError. */
+export type DistribuicaoResult = {
+  /** 137 nenhum documento; 138 documentos localizados. */
+  readonly codigoStatus: string;
+  readonly motivo: string;
+  /** Guarde e envie na proxima consulta. */
+  readonly ultNSU: string;
+  /** Maior NSU disponivel: se ultNSU < maxNSU, ha mais documentos. */
+  readonly maxNSU: string;
+  readonly documentos: DocumentoDistribuidoResult[];
+};
